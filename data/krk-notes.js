@@ -1,9 +1,74 @@
 /**
  * Правозастосовні примітки на основі системних приписів Контрольно-ревізійної комісії (КРК) ФРІ.
- * Джерело: Реєстр приписів КРК (Google Sheets).
+ * Джерело: Реєстр приписів КРК після 16.10.2017 (Google Sheets, актуальний станом на грудень 2026).
  * Прив'язуються до конкретних пунктів актів у форматі "<actId>:<clauseId>".
  */
 window.FRI_KRK_NOTES = [
+  {
+    id: 'krk-19-24-hiring-fop',
+    targets: ['statut:19.18', 'statut:20.9'],
+    status: 'active',
+    statusLabel: 'Чинний безстроковий припис',
+    date: '29.07.2024',
+    decisionNum: '№ 19-24',
+    decisionUrl: 'https://drive.google.com/file/d/1nLC4TFUo0F-1z7C_mcQfwReRzxBtRBt7/view?usp=drive_link',
+    protocolNum: '№ 5-24',
+    protocolUrl: 'https://drive.google.com/file/d/10ug7JtEvXvCBHxsz4rK5T8EzQxQaNOWo/view?usp=drive_link',
+    title: 'Правила найму працівників і послуг ФОП за кошти Бюджету ФРІ',
+    narrative: 'До затвердження окремої процедури КРК встановила 4 обов’язкові вимоги: (1) найм працівників або отримання послуг від ФОП за кошти Бюджету ФРІ можливі виключно тоді, коли ФРІ є стороною договору; (2) оплачувані послуги мають ґрунтуватися на конкретних результатах і максимальній ефективності використання коштів незалежно від джерела оплати; (3) договори, інформація про результати роботи та звіти мають бути відкриті для всього членства ФРІ; (4) звітування має бути щомісячним і містити перелік задач, план роботи та звіт про його виконання.'
+  },
+  {
+    id: 'krk-17-24-infopartners-vetting',
+    targets: ['komunikatsiina-sluzhba:1.1', 'partnerska-sluzhba:1.1'],
+    status: 'active',
+    statusLabel: 'Чинний безстроковий припис',
+    date: '10.06.2024',
+    decisionNum: '№ 17-24',
+    decisionUrl: 'https://drive.google.com/file/d/1nvitneeWI0eB5aM4pNMDW-WvTuVRzP7o/view?usp=drive_link',
+    protocolNum: '№ 4-24',
+    protocolUrl: 'https://drive.google.com/file/d/1IkuBNGtihQ4HhkIAh71MZ4u7yTJtjryl/view?usp=drive_link',
+    title: 'Перевірка інфопартнерів на відповідність цінностям і позиціонуванню ФРІ',
+    narrative: 'КРК безстроково зобов’язала Голову Комунікаційної Служби ФРІ та Комунікаційні Служби місцевих осередків перед укладанням інформаційних партнерств перевіряти потенційних інфопартнерів на відповідність цінностям і позиціонуванню ФРІ задля запобігання репутаційним ризикам.'
+  },
+  {
+    id: 'krk-9-24-budget-report-form',
+    targets: ['statut:20.11'],
+    status: 'active',
+    statusLabel: 'Чинний безстроковий припис',
+    date: '18.03.2024',
+    decisionNum: '№ 9-24',
+    decisionUrl: 'https://drive.google.com/file/d/1_7FR6xlWBOz2I7jBRv0Vo-HM4K_w4CkB/view?usp=drive_link',
+    protocolNum: '№ 2-24',
+    protocolUrl: 'https://drive.google.com/file/d/1chf4Gv7ua9jFjvJFlONcOuyl7a2gWAvF/view?usp=drive_link',
+    title: 'Дотримання спеціальної форми фінансової звітності за Бюджетом ФРІ',
+    narrative: 'Безстроковим приписом КРК зобов’язала Голову ФРІ та відповідальних за бюджетний звіт при надсиланні звіту про виконання Бюджету ФРІ суворо дотримуватися встановленої форми подання та всіх її складових, зокрема коректної спеціальної форми фінансової звітності (баланс, звіт про рух грошових коштів тощо).'
+  },
+  {
+    id: 'krk-8-23-revisor-incompatibility',
+    targets: ['statut:14.13.1', 'statut:14.14'],
+    status: 'active',
+    statusLabel: 'Чинний безстроковий припис',
+    date: '18.03.2023',
+    decisionNum: '№ 8-23',
+    decisionUrl: 'https://drive.google.com/file/d/13nRLeS_kHVzeHMp51CD31j6Itb5Npr47/view?usp=drive_link',
+    protocolNum: '№ 2-23',
+    protocolUrl: 'https://drive.google.com/file/d/1zi0KgQTT693e4iB3dqJwsZd-KW2VSMWv/view?usp=drive_link',
+    title: 'Оновлена заборона сумісництва для Ревізорів місцевих осередків',
+    narrative: 'Щоб уникнути конфлікту інтересів, КРК безстроково приписала конференціям місцевих осередків не призначати Ревізорами членів і членкинь ФРІ, які обіймають посади у статутних органах осередку, входять до складу чи керують несамостійними структурними підрозділами осередку, або є заступниками Голови осередку. Цим самим рішенням визнано таким, що втратило чинність, попереднє рішення № 28-20 від 28.11.2020 (знято заборону для осіб на посадах національного рівня).'
+  },
+  {
+    id: 'krk-32-24-camp-inventory-acts',
+    targets: ['fri-tabory:11.1', 'finansuvannya-maino:3.1'],
+    status: 'active',
+    statusLabel: 'Чинний припис',
+    date: '16.12.2024',
+    decisionNum: '№ 32-24',
+    decisionUrl: 'https://drive.google.com/file/d/1HJqXm46_3ZU4wltgf2UYZx5aj3CPBQQY/view?usp=drive_link',
+    protocolNum: '№ 9-24',
+    protocolUrl: 'https://drive.google.com/file/d/1pbOuZSuKc-6EbOpC4EJJhFHRLdLhpTh6/view?usp=drive_link',
+    title: 'Обов’язкові акти прийому-передачі інвентаря ФРІ-таборів',
+    narrative: 'КРК приписала логістам таборових команд обов’язково передавати Логісту ФРІ-таборів акти прийому-передачі інвентаря для належного обліку та збереження майна організації.'
+  },
   {
     id: 'krk-12-21-response-time',
     targets: ['statut:4.10.8'],
@@ -16,6 +81,19 @@ window.FRI_KRK_NOTES = [
     protocolUrl: 'https://drive.google.com/file/d/1cJeqvRhrZoOYC5k97GOvEQpscGC6CIDX/view?usp=sharing',
     title: '«Розумний строк» відповіді на запити — не пізніше 5 робочих днів',
     narrative: 'Статут гарантує членам і членкиням право отримувати відповіді від статутних органів «в розумний строк». Безстроковим приписом КРК конкретизувала це правило: статутні органи зобов’язані надавати відповіді членству ФРІ на запити, пов’язані з діяльністю організації, не пізніше п’яти робочих днів із дня їх отримання.'
+  },
+  {
+    id: 'krk-16-21-national-partnerships',
+    targets: ['statut:2.12.3', 'partnerska-sluzhba:1.1'],
+    status: 'active',
+    statusLabel: 'Чинний безстроковий припис',
+    date: '20.08.2021',
+    decisionNum: '№ 16-21',
+    decisionUrl: 'https://drive.google.com/file/d/1mjZUpZrmng12h9JvMThvHpcbp_3awjcB/view?usp=sharing',
+    protocolNum: '№ 5-21',
+    protocolUrl: 'https://drive.google.com/file/d/1XtJKN8qvyUbI3kMEa-cASpqm14UnQPx-/view?usp=sharing',
+    title: 'Обов’язкове документування партнерств національного рівня',
+    narrative: 'КРК зобов’язала письмово документувати всі партнерські домовленості національного рівня (ті, що впливають на ФРІ як систему, а не на окремий осередок), чітко фіксуючи партнерські зобов’язання двох або більше сторін.'
   },
   {
     id: 'krk-27-20-no-altering',
@@ -44,32 +122,6 @@ window.FRI_KRK_NOTES = [
     narrative: 'КРК наголосила, що вимоги прозорості стосуються також Правлінь та інших колегіальних органів місцевих осередків: вони зобов’язані належно готувати й публікувати проєкти рішень та самі тексти рішень (а не обмежуватися лише протоколом), а також обов’язково фіксувати результати поіменного голосування у протоколах засідань.'
   },
   {
-    id: 'krk-28-20-revisor-incompatibility',
-    targets: ['statut:14.13.1', 'statut:14.14'],
-    status: 'active',
-    statusLabel: 'Чинний безстроковий припис',
-    date: '28.11.2020',
-    decisionNum: '№ 28-20',
-    decisionUrl: 'https://drive.google.com/file/d/1OPGhVq9cJrIY0XWcCfHvjKH2I59ie8kS/view?usp=sharing',
-    protocolNum: '№ 6-20',
-    protocolUrl: 'https://drive.google.com/file/d/1v_v4hqiDOJPN2YEZdKjbSBSr8KUYkSqo/view?usp=sharing',
-    title: 'Заборона сумісництва для Ревізорів місцевих осередків',
-    narrative: 'Щоб уникнути конфлікту інтересів на місцевому рівні, КРК безстроково приписала конференціям місцевих осередків не обирати Ревізорами членів і членкинь ФРІ, які обіймають посади у статутних органах, входять до складу чи керують несамостійними структурними підрозділами осередку, або є заступниками Голови осередку.'
-  },
-  {
-    id: 'krk-16-21-national-partnerships',
-    targets: ['statut:2.12.3', 'partnerska-sluzhba:1.1'],
-    status: 'active',
-    statusLabel: 'Чинний безстроковий припис',
-    date: '20.08.2021',
-    decisionNum: '№ 16-21',
-    decisionUrl: 'https://drive.google.com/file/d/1mjZUpZrmng12h9JvMThvHpcbp_3awjcB/view?usp=sharing',
-    protocolNum: '№ 5-21',
-    protocolUrl: 'https://drive.google.com/file/d/1XtJKN8qvyUbI3kMEa-cASpqm14UnQPx-/view?usp=sharing',
-    title: 'Обов’язкове документування партнерств національного рівня',
-    narrative: 'КРК зобов’язала письмово документувати всі партнерські домовленості національного рівня (ті, що впливають на ФРІ як систему, а не на окремий осередок), чітко фіксуючи партнерські зобов’язання двох або більше сторін.'
-  },
-  {
     id: 'krk-8-10-quarterly-report',
     targets: ['statut:14.4.6', 'statut:14.5.6'],
     status: 'active',
@@ -94,6 +146,32 @@ window.FRI_KRK_NOTES = [
     protocolUrl: 'https://drive.google.com/open?id=1gttG0cTKAuKqwHsYA5GAltZeVXcE1op_',
     title: 'Обов’язковість дотримання правил використання логотипу ФРІ',
     narrative: 'КРК підкреслила обов’язковість дотримання затверджених правил використання логотипу й символіки ВМГО «ФРІ» (Логобуку) в усіх внутрішніх і зовнішніх матеріалах.'
+  },
+  {
+    id: 'krk-27-23-dues-debt-annulment',
+    targets: ['statut:4.17.5', 'statut:16.10'],
+    status: 'codified',
+    statusLabel: 'Прецедент практики КРК',
+    date: '29.11.2023',
+    decisionNum: '№ 27-23',
+    decisionUrl: 'https://drive.google.com/file/d/154bhQUkkNS6qBrhUvHOqUiqDBTk2BTvp/view?usp=drive_link',
+    protocolNum: '№ 7-23',
+    protocolUrl: 'https://drive.google.com/file/d/1GJUuXRjfGca5FAAbD8l68bHAAWYhXuSi/view?usp=drive_link',
+    title: 'Прецедент: скасування конференції осередку через борг по членських внесках',
+    narrative: 'На практиці КРК скасувала рішення конференції місцевого осередку (Криворізький МО) та зобов’язала скликати повторну конференцію через допуск до голосування й обрання осіб із заборгованістю зі сплати членських внесків понад 3 місяці.'
+  },
+  {
+    id: 'krk-18-26-protocol-discipline',
+    targets: ['statut:7.5', 'statut:7.8.9'],
+    status: 'codified',
+    statusLabel: 'Прецедент практики КРК',
+    date: '11.11.2026',
+    decisionNum: '№ 18-26',
+    decisionUrl: 'https://drive.google.com/file/d/1XKB9FPYDyGooOZTO1vgIpnVDtb-IBJxs/view?usp=drive_link',
+    protocolNum: '№ 5-26',
+    protocolUrl: 'https://drive.google.com/file/d/1hvBJhGThyIGFc-sLI0ygo_kJttfZZKBz/view?usp=drive_link',
+    title: 'Прецедент: виправлення помилок окремими рішеннями та наскрізна нумерація',
+    narrative: 'У рішенні щодо документації місцевого осередку КРК підтвердила: виправлення помилок у рішеннях про членство оформлюється окремими рішеннями з повторним надсиланням членству; колегіальні органи мають вести журнал реєстрації з наскрізною нумерацією, фіксувати поіменні голоси у протоколах і збиратися не рідше разу на два місяці.'
   },
   {
     id: 'krk-4-10-reasoning-codified',
