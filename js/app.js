@@ -271,11 +271,6 @@
         '</div>' +
       '</section>' +
 
-      '<div class="editorial-note">' +
-        '<div class="editorial-note-title">ℹ ' + esc(note.title) + '</div>' +
-        '<div>' + esc(note.text) + '</div>' +
-      '</div>' +
-
       '<h2 class="section-heading">Розділи Кодексу (Titles)</h2>' +
       '<div class="titles-grid">' +
         titles.map(function (t) {
@@ -509,7 +504,6 @@
         '<p class="article-summary">' + esc(article.summary) + '</p>' +
       '</header>' +
       renderOverviewCard(ov, 'глави') +
-      noteHtml +
       toolbarHtml +
       blocksHtml +
       '<nav class="pager-nav" aria-label="Навігація між статтями">' +
