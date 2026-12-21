@@ -229,6 +229,7 @@
     document.getElementById('toc-content').innerHTML =
       '<div class="toc-sources-box"><h3 class="toc-heading">Порівняння версій</h3>' +
       '<div class="toc-source-item"><a href="../">Чинна база (21 акт дослівно) ↗</a></div>' +
+      '<div class="toc-source-item"><a href="../#/history">Історія Статуту (2006–2026) ↗</a></div>' +
       '<div class="toc-source-item"><a href="#/collisions">Реєстр колізій (' + totalCol + ')</a></div>' +
       '</div>';
   }
