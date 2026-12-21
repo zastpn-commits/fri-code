@@ -270,10 +270,15 @@
       margin-right: 4px;
     }
     .art-part {
-      margin: 0 0 7px;
+      margin: 0 0 9px;
       text-align: justify;
       hyphens: auto;
     }
+    .b-para { display: block; }
+    .b-para + .b-para { margin-top: 5px; }
+    .b-list { display: block; margin-top: 4px; padding-left: 14px; }
+    .b-list-item { display: block; margin-bottom: 3px; text-align: left; }
+    .b-list-num { font-weight: 700; color: var(--fri-pasque); margin-right: 4px; }
     .part-num {
       font-weight: 700;
       color: var(--fri-purple);
@@ -400,9 +405,43 @@
       }
 
       function formatText(s) {
-        return esc(s).replace(/#[0-9a-fA-F]{6}\b/g, function (hex) {
+        const html = esc(s).replace(/#[0-9a-fA-F]{6}\b/g, function (hex) {
           return '<span class="hex-dot" style="background:' + hex + '"></span><strong>' + hex + '</strong>';
         });
+        const rawParas = html.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+        const out = [];
+        rawParas.forEach(function (para) {
+          if (/(?:^|[\s:])(?:\(\d+\)|\d+\))\s+/.test(para) && /(?:[\s;:])(?:\(2\)|2\))\s+/.test(para)) {
+            const parts = para.split(/(?=(?:^|[\s;:])(?:\(\d+\)|\d+\))\s+)/);
+            const lead = parts[0].trim();
+            const items = parts.slice(1).map(function (x) { return x.trim(); }).filter(Boolean);
+            if (items.length >= 2) {
+              if (lead && !/^(?:\(\d+\)|\d+\))/.test(lead)) out.push('<span class="b-para">' + lead + '</span>');
+              else if (lead) items.unshift(lead);
+              out.push('<span class="b-list">' + items.map(function (it) {
+                const m = it.match(/^(\(\d+\)|\d+\))\s+([\s\S]+)$/);
+                if (m) return '<span class="b-list-item"><span class="b-list-num">' + m[1] + '</span>' + m[2] + '</span>';
+                return '<span class="b-list-item">' + it + '</span>';
+              }).join('') + '</span>');
+              return;
+            }
+          }
+          if (para.length > 260 && para.indexOf(':') !== -1) {
+            const cIdx = para.indexOf(':');
+            const lead = para.slice(0, cIdx + 1).trim();
+            const rest = para.slice(cIdx + 1).trim();
+            const semiItems = rest.split(/;\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+            if (semiItems.length >= 3 && lead.length < 260) {
+              out.push('<span class="b-para">' + lead + '</span>');
+              out.push('<span class="b-list">' + semiItems.map(function (it, idx) {
+                return '<span class="b-list-item"><span class="b-list-num">•</span>' + it + (idx < semiItems.length - 1 ? ';' : '') + '</span>';
+              }).join('') + '</span>');
+              return;
+            }
+          }
+          out.push('<span class="b-para">' + para + '</span>');
+        });
+        return out.join('');
       }
 
       const books = (window.FRI_RECODIFIED_BOOKS || []).slice().sort(function (a, b) { return a.num - b.num; });

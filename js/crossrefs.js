@@ -59,11 +59,89 @@ window.FRI_XREF = (function () {
       });
     });
 
-    return html;
+    return formatBlocks(html);
+  }
+
+  function formatBlocks(html) {
+    // 1. Якщо є явні переноси рядків (\n або \n\n) — розбиваємо на окремі абзаци
+    const rawParas = String(html).split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    const out = [];
+
+    rawParas.forEach(function (para) {
+      // 2. Вбудовані нумеровані переліки: "1) ...; 2) ..." або "(1) ...; (2) ..."
+      if (/(?:^|[\s:])(?:\(\d+\)|\d+\))\s+/.test(para) && /(?:[\s;:])(?:\(2\)|2\))\s+/.test(para)) {
+        const parts = para.split(/(?=(?:^|[\s;:])(?:\(\d+\)|\d+\))\s+)/);
+        const lead = parts[0].trim();
+        const items = parts.slice(1).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (items.length >= 2) {
+          if (lead && !/^(?:\(\d+\)|\d+\))/.test(lead)) {
+            out.push('<span class="clause-para">' + lead + '</span>');
+          } else if (lead) {
+            items.unshift(lead);
+          }
+          out.push(
+            '<span class="inline-list">' +
+              items.map(function (it) {
+                const m = it.match(/^(\(\d+\)|\d+\))\s+([\s\S]+)$/);
+                if (m) return '<span class="inline-list-item"><span class="inline-list-num">' + m[1] + '</span><span>' + m[2] + '</span></span>';
+                return '<span class="inline-list-item"><span>' + it + '</span></span>';
+              }).join('') +
+            '</span>'
+          );
+          return;
+        }
+      }
+
+      // 3. Вбудовані покрокові переліки "1. ... 2. ... 3. ..." (напр., у методах закупівель)
+      if (/:\s*1\.\s+/.test(para) && /\s2\.\s+/.test(para)) {
+        const colonIdx = para.indexOf(':');
+        const lead = para.slice(0, colonIdx + 1).trim();
+        const rest = para.slice(colonIdx + 1).trim();
+        const steps = rest.split(/(?=\b\d+\.\s+[А-ЯІЇЄҐA-Z])/).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (steps.length >= 2) {
+          out.push('<span class="clause-para">' + lead + '</span>');
+          out.push(
+            '<span class="inline-list">' +
+              steps.map(function (st) {
+                const m = st.match(/^(\d+\.)\s+([\s\S]+)$/);
+                if (m) return '<span class="inline-list-item"><span class="inline-list-num">' + m[1] + '</span><span>' + m[2] + '</span></span>';
+                return '<span class="inline-list-item"><span>' + st + '</span></span>';
+              }).join('') +
+            '</span>'
+          );
+          return;
+        }
+      }
+
+      // 4. Довгі переліки через ";" після двокрапки (≥ 3 елементи)
+      if (para.length > 260 && para.indexOf(':') !== -1) {
+        const cIdx = para.indexOf(':');
+        const lead = para.slice(0, cIdx + 1).trim();
+        const rest = para.slice(cIdx + 1).trim();
+        const semiItems = rest.split(/;\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (semiItems.length >= 3 && lead.length < 260) {
+          out.push('<span class="clause-para">' + lead + '</span>');
+          out.push(
+            '<span class="inline-list">' +
+              semiItems.map(function (it, idx) {
+                const suffix = idx < semiItems.length - 1 ? ';' : '';
+                return '<span class="inline-list-item"><span class="inline-list-num">•</span><span>' + it + suffix + '</span></span>';
+              }).join('') +
+            '</span>'
+          );
+          return;
+        }
+      }
+
+      out.push('<span class="clause-para">' + para + '</span>');
+    });
+
+    return out.join('');
   }
 
   return {
     escapeHtml: escapeHtml,
-    linkify: linkify
+    linkify: linkify,
+    formatBlocks: formatBlocks
   };
 })();

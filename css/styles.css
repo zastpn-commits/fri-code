@@ -1016,10 +1016,39 @@ a:hover {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 10px;
-  padding: 6px 8px;
+  padding: 7px 10px;
   border-radius: var(--radius-sm);
-  margin-bottom: 2px;
+  margin-bottom: 5px;
   transition: background 0.15s;
+}
+
+.clause-para {
+  display: block;
+}
+.clause-para + .clause-para {
+  margin-top: 8px;
+}
+
+.inline-list {
+  display: block;
+  margin-top: 6px;
+  padding-left: 4px;
+}
+.inline-list-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 5px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border-light);
+}
+.inline-list-item:last-child {
+  margin-bottom: 0;
+}
+.inline-list-num {
+  font-weight: 700;
+  color: var(--fri-pasque);
+  white-space: nowrap;
 }
 .clause-row:hover {
   background: rgba(209, 188, 220, 0.16);
