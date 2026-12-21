@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Єдиний Кодекс ФРІ — Книжкове видання (PDF)</title>
+  <link rel="preconnect" href="https://agentyzmin.github.io" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="../assets/fri-logo.png">
+  <style>
+    @font-face {
+      font-family: 'Road UI';
+      src: url('https://agentyzmin.github.io/Road-UI-Font/fonts/RoadUI-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Road UI';
+      src: url('https://agentyzmin.github.io/Road-UI-Font/fonts/RoadUI-Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --fri-pasque: #6c4192;
+      --fri-purple: #522583;
+      --fri-blueberry: #3c215f;
+      --fri-thistle: #d1bcdc;
+      --fri-lilac: #8f72b1;
+      --fri-blackberry: #290d46;
+      --text-main: #1c1626;
+      --text-muted: #5a5068;
+      --border: #dfd6e9;
+      --font-sans: 'Road UI', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f1edf6;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Панель керування (ховається при друці / збереженні PDF) */
+    .print-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--fri-blackberry);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 16px rgba(41, 13, 70, 0.2);
+    }
+    .print-toolbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .toolbar-back {
+      color: var(--fri-thistle);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .toolbar-back:hover { color: #ffffff; text-decoration: underline; }
+    .toolbar-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #f0e6f8;
+    }
+    .toolbar-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .toolbar-checks input { accent-color: #d1bcdc; }
+    .btn-save-pdf {
+      padding: 8px 16px;
+      border-radius: 7px;
+      border: none;
+      background: #ffffff;
+      color: var(--fri-purple);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save-pdf:hover { background: #f4eef9; }
+
+    /* Книжкова колонка */
+    .book-sheet {
+      max-width: 820px;
+      margin: 28px auto 64px;
+      background: #ffffff;
+      padding: 56px 64px;
+      border-radius: 10px;
+      box-shadow: 0 10px 36px rgba(41, 13, 70, 0.1);
+    }
+
+    /* Титульна сторінка */
+    .title-page {
+      text-align: center;
+      padding: 64px 20px 56px;
+      border-bottom: 2px solid var(--fri-thistle);
+      margin-bottom: 40px;
+      page-break-after: always;
+    }
+    .title-logo {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      margin: 0 auto 24px;
+      display: block;
+    }
+    .title-org {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fri-pasque);
+      margin-bottom: 14px;
+    }
+    .title-main {
+      margin: 0 0 12px;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--fri-blackberry);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .title-sub {
+      margin: 0 auto 28px;
+      max-width: 540px;
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .title-meta-box {
+      display: inline-block;
+      text-align: left;
+      padding: 16px 22px;
+      border-radius: 8px;
+      background: #f8f6fb;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 36px;
+    }
+    .title-meta-box strong { color: var(--fri-blueberry); }
+    .title-footer {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--fri-blueberry);
+    }
+
+    /* Зміст */
+    .toc-page {
+      margin-bottom: 40px;
+      page-break-after: always;
+    }
+    .toc-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--fri-blackberry);
+      margin: 0 0 18px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--fri-purple);
+    }
+    .toc-book {
+      margin-bottom: 14px;
+      break-inside: avoid;
+    }
+    .toc-book-head {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--fri-purple);
+      margin: 0 0 4px;
+    }
+    .toc-book-head a { color: inherit; text-decoration: none; }
+    .toc-articles {
+      margin: 0;
+      padding-left: 18px;
+      list-style: none;
+      columns: 1;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .toc-articles li { margin-bottom: 2px; }
+    .toc-articles a { color: var(--text-main); text-decoration: none; }
+    .toc-articles a:hover { color: var(--fri-purple); text-decoration: underline; }
+    .toc-art-num {
+      font-weight: 700;
+      color: var(--fri-lilac);
+      margin-right: 4px;
+    }
+
+    /* Книги та статті */
+    .book-chapter {
+      margin-bottom: 44px;
+      page-break-before: always;
+    }
+    .book-header {
+      padding: 14px 18px;
+      border-radius: 8px;
+      background: #f8f6fb;
+      border-left: 5px solid var(--fri-purple);
+      margin-bottom: 22px;
+      break-after: avoid;
+    }
+    .book-roman {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--fri-pasque);
+      margin-bottom: 3px;
+    }
+    .book-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--fri-blackberry);
+    }
+    .book-overview {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .book-article {
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .book-article:last-child { border-bottom: none; }
+    .art-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--fri-blueberry);
+      break-after: avoid;
+    }
+    .art-num {
+      color: var(--fri-purple);
+      margin-right: 4px;
+    }
+    .art-part {
+      margin: 0 0 7px;
+      text-align: justify;
+      hyphens: auto;
+    }
+    .part-num {
+      font-weight: 700;
+      color: var(--fri-purple);
+      margin-right: 4px;
+    }
+    .part-tag {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: #efe6f6;
+      color: var(--fri-blueberry);
+      font-size: 10.5px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .book-collision {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #fff9f0;
+      border-left: 3px solid #c97a16;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #4a3519;
+      break-inside: avoid;
+    }
+    .book-collision strong { color: #8c5006; }
+
+    .book-sources {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .hex-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      border: 1px solid rgba(0,0,0,0.2);
+      vertical-align: middle;
+      margin: 0 3px 1px 2px;
+    }
+
+    /* Приховування опціональних блоків */
+    body.hide-collisions .book-collision { display: none; }
+    body.hide-sources .book-sources { display: none; }
+    body.hide-appendix .appendix-section { display: none; }
+
+    @page {
+      size: A4;
+      margin: 18mm 18mm 20mm 22mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        font-size: 10.5pt;
+        line-height: 1.48;
+      }
+      .print-toolbar { display: none !important; }
+      .book-sheet {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .title-page {
+        padding-top: 38mm;
+        border-bottom: none;
+      }
+      .book-header {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .book-collision, .part-tag, .hex-dot {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      a { color: inherit; text-decoration: none; }
+    }
+
+    @media (max-width: 720px) {
+      .book-sheet {
+        margin: 0;
+        padding: 24px 18px 48px;
+        border-radius: 0;
+      }
+      .title-main { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <div class="print-toolbar-inner">
+      <div class="toolbar-left">
+        <a href="index.html" class="toolbar-back">← До інтерактивної версії</a>
+        <div class="toolbar-checks">
+          <label><input type="checkbox" id="opt-collisions" checked> Примітки про колізії</label>
+          <label><input type="checkbox" id="opt-sources" checked> Джерела норм</label>
+          <label><input type="checkbox" id="opt-appendix" checked> Реєстр колізій у кінці</label>
+        </div>
+      </div>
+      <button type="button" class="btn-save-pdf" id="btn-print">Зберегти як PDF / Друкувати</button>
+    </div>
+  </div>
+
+  <main id="book-root" class="book-sheet"></main>
+
+  <script src="data/books-1-3.js"></script>
+  <script src="data/books-4-6.js"></script>
+  <script src="data/books-7-9.js"></script>
+  <script>
+    (function () {
+      function esc(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatText(s) {
+        return esc(s).replace(/#[0-9a-fA-F]{6}\b/g, function (hex) {
+          return '<span class="hex-dot" style="background:' + hex + '"></span><strong>' + hex + '</strong>';
+        });
+      }
+
+      const books = (window.FRI_RECODIFIED_BOOKS || []).slice().sort(function (a, b) { return a.num - b.num; });
+      const totalArts = books.reduce(function (acc, b) { return acc + b.articles.length; }, 0);
+      const collisions = [];
+      books.forEach(function (b) {
+        b.articles.forEach(function (a) {
+          (a.collisions || []).forEach(function (c) {
+            collisions.push({ book: b, art: a, col: c });
+          });
+        });
+      });
+
+      const titlePageHtml = (
+        '<section class="title-page">' +
+          '<img class="title-logo" src="../assets/fri-logo.png" alt="Логотип ФРІ">' +
+          '<div class="title-org">Всеукраїнська молодіжна громадська організація<br>«Фундація Регіональних Ініціатив»</div>' +
+          '<h1 class="title-main">ЄДИНИЙ КОДЕКС ФРІ</h1>' +
+          '<p class="title-sub">Проєкт повної рекодифікації внутрішніх нормативних актів та правозастосовної практики Контрольно-ревізійної комісії</p>' +
+          '<div class="title-meta-box">' +
+            '<div><strong>Структура:</strong> ' + books.length + ' Книг · ' + totalArts + ' наскрізних статей</div>' +
+            '<div><strong>Нормативна база:</strong> Статут ФРІ (жовтень 2026), 20 внутрішніх положень, регламентів, концепцій і Логобук 2026 + чинні системні приписи Контрольно-ревізійної комісії</div>' +
+            '<div><strong>Юридичний аудит:</strong> виявлено та зафіксовано ' + collisions.length + ' колізій і прогалин</div>' +
+            '<div><strong>Термінологія:</strong> уніфіковано на «місцеві осередки» та повну назву «Контрольно-ревізійна комісія»</div>' +
+          '</div>' +
+          '<div class="title-footer">Україна · 2026</div>' +
+        '</section>'
+      );
+
+      const tocHtml = (
+        '<section class="toc-page">' +
+          '<h2 class="toc-title">Зміст</h2>' +
+          books.map(function (b) {
+            return (
+              '<div class="toc-book">' +
+                '<div class="toc-book-head"><a href="#' + b.id + '">Книга ' + esc(b.roman) + '. ' + esc(b.title) + '</a></div>' +
+                '<ul class="toc-articles">' +
+                  b.articles.map(function (a) {
+                    return '<li><a href="#' + a.id + '"><span class="toc-art-num">Ст. ' + a.num + '.</span>' + esc(a.title) + '</a></li>';
+                  }).join('') +
+                '</ul>' +
+              '</div>'
+            );
+          }).join('') +
+          '<div class="toc-book appendix-section">' +
+            '<div class="toc-book-head"><a href="#appendix-collisions">Додаток. Реєстр виявлених колізій та прогалин (' + collisions.length + ')</a></div>' +
+          '</div>' +
+        '</section>'
+      );
+
+      const booksHtml = books.map(function (b) {
+        return (
+          '<section class="book-chapter" id="' + b.id + '">' +
+            '<div class="book-header">' +
+              '<div class="book-roman">Книга ' + esc(b.roman) + '</div>' +
+              '<h2 class="book-title">' + esc(b.title) + '</h2>' +
+              '<p class="book-overview">' + esc(b.overview) + '</p>' +
+            '</div>' +
+            b.articles.map(function (a) {
+              const partsHtml = a.parts.map(function (p) {
+                return (
+                  '<p class="art-part">' +
+                    '<span class="part-num">' + esc(p.num) + '.</span>' +
+                    formatText(p.text) +
+                    (p.tag ? '<span class="part-tag">' + esc(p.tag) + '</span>' : '') +
+                  '</p>'
+                );
+              }).join('');
+
+              const colHtml = (a.collisions || []).map(function (c) {
+                return (
+                  '<div class="book-collision">' +
+                    '<strong>Колізія / Узгодження — ' + esc(c.title) + ':</strong> ' + esc(c.details) + ' <em>Узгодження: ' + esc(c.resolution) + '</em>' +
+                  '</div>'
+                );
+              }).join('');
+
+              const srcHtml = (a.sources && a.sources.length)
+                ? '<div class="book-sources"><strong>Джерела:</strong> ' + a.sources.map(function (s) { return esc(s.label); }).join('; ') + '.</div>'
+                : '';
+
+              return (
+                '<article class="book-article" id="' + a.id + '">' +
+                  '<h3 class="art-title"><span class="art-num">Стаття ' + a.num + '.</span>' + esc(a.title) + '</h3>' +
+                  partsHtml +
+                  colHtml +
+                  srcHtml +
+                '</article>'
+              );
+            }).join('') +
+          '</section>'
+        );
+      }).join('');
+
+      const appendixHtml = (
+        '<section class="book-chapter appendix-section" id="appendix-collisions">' +
+          '<div class="book-header">' +
+            '<div class="book-roman">Додаток до проєкту рекодифікації</div>' +
+            '<h2 class="book-title">Реєстр виявлених колізій, прогалин та узгоджень (' + collisions.length + ')</h2>' +
+            '<p class="book-overview">Зведений перелік розбіжностей між Статутом 2026 року, старішими внутрішніми положеннями та приписами Контрольно-ревізійної комісії.</p>' +
+          '</div>' +
+          collisions.map(function (it, idx) {
+            return (
+              '<div class="book-collision" style="margin-bottom:10px">' +
+                '<strong>' + (idx + 1) + '. [Ст. ' + it.art.num + '] ' + esc(it.col.title) + ':</strong> ' +
+                esc(it.col.details) + ' <em>Узгодження: ' + esc(it.col.resolution) + '</em>' +
+              '</div>'
+            );
+          }).join('') +
+        '</section>'
+      );
+
+      document.getElementById('book-root').innerHTML = titlePageHtml + tocHtml + booksHtml + appendixHtml;
+
+      document.getElementById('btn-print').addEventListener('click', function () {
+        window.print();
+      });
+
+      document.getElementById('opt-collisions').addEventListener('change', function (e) {
+        document.body.classList.toggle('hide-collisions', !e.target.checked);
+      });
+      document.getElementById('opt-sources').addEventListener('change', function (e) {
+        document.body.classList.toggle('hide-sources', !e.target.checked);
+      });
+      document.getElementById('opt-appendix').addEventListener('change', function (e) {
+        document.body.classList.toggle('hide-appendix', !e.target.checked);
+      });
+    })();
+  </script>
+</body>
+</html>

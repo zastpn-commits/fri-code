@@ -196,8 +196,9 @@
         '<p class="hero-desc">Гармонізований проєкт єдиного документа: усі 21 нормативний акт та чинні безстрокові приписи Контрольно-ревізійної комісії злиті в наскрізно пронумеровані статті без дублювань, із єдиним вордингом «місцеві осередки» та виявленими колізіями.</p>' +
         '<div class="hero-actions">' +
           '<a href="#/book-1" class="btn-primary">Читати з Книги I</a>' +
+          '<a href="book.html" class="btn-secondary">Книжка PDF (друк / експорт) ↓</a>' +
           '<a href="#/collisions" class="btn-secondary">Реєстр колізій (' + totalCol + ')</a>' +
-          '<a href="../" class="btn-secondary">Чинна база (дослівні акти) ↗</a>' +
+          '<a href="../" class="btn-secondary">Чинна база ↗</a>' +
         '</div>' +
         '<div class="hero-stats">' +
           '<span><strong>' + books.length + '</strong> Книг</span>' +
