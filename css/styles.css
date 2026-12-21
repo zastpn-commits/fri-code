@@ -425,10 +425,10 @@ a:hover {
   display: none;
 }
 
-/* ---------- 2-Column App Shell (Left Navigation Card + Right Reading Area) ---------- */
+/* ---------- 2-Column App Shell (Left Reading Area + Right Navigation Card) ---------- */
 .app-shell {
   display: grid;
-  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--sidebar-w);
   min-height: calc(100vh - 190px);
   background: #ffffff;
 }
@@ -450,14 +450,16 @@ a:hover {
   border-color: var(--fri-purple);
 }
 
-/* Left Sidebar (Rada-style tinted list-group card placed on the LEFT) */
+/* Right Sidebar (Rada-style tinted list-group card on the RIGHT) */
 .sidebar {
+  grid-column: 2;
+  grid-row: 1;
   position: sticky;
   top: var(--header-h);
   height: calc(100vh - var(--header-h));
   overflow-y: auto;
   background: #ffffff;
-  padding: 20px 0 32px 24px;
+  padding: 20px 24px 32px 0;
 }
 
 .sidebar-panel {
@@ -602,7 +604,9 @@ a:hover {
 
 /* Main Content Area */
 .main-content {
-  padding: 24px 36px 72px 32px;
+  grid-column: 1;
+  grid-row: 1;
+  padding: 24px 32px 72px 36px;
   width: 100%;
   outline: none;
 }
@@ -1730,7 +1734,7 @@ a:hover {
     display: none;
   }
   .app-shell {
-    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 280px;
   }
   .toc-panel {
     display: none;
@@ -1804,6 +1808,8 @@ a:hover {
   }
 
   .sidebar {
+    grid-column: auto;
+    grid-row: auto;
     position: fixed;
     top: 0;
     left: 0;
@@ -1869,6 +1875,8 @@ a:hover {
   }
 
   .main-content {
+    grid-column: auto;
+    grid-row: auto;
     padding: 18px 16px 56px;
   }
   .hero-banner {
