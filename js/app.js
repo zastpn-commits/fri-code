@@ -620,7 +620,7 @@
       '<div class="act-meta-card">' +
         '<div class="act-meta-grid">' +
           '<div><div class="act-meta-label">Затверджено</div><div class="act-meta-val">' + esc(act.approvedBy || 'Не зазначено в PDF') + '</div></div>' +
-          (act.enactedBy ? '<div><div class="act-meta-label">Введено в дію / Підписано</div><div class="act-meta-val">' + esc(act.enactedBy) + '</div></div>' : '') +
+          (act.enactedBy ? '<div><div class="act-meta-label">Введено в дію</div><div class="act-meta-val">' + esc(act.enactedBy) + '</div></div>' : '') +
           (act.date ? '<div><div class="act-meta-label">Дата / Редакція</div><div class="act-meta-val">' + esc(act.date) + '</div></div>' : '') +
         '</div>' +
         '<div class="act-meta-actions">' +
@@ -1013,7 +1013,7 @@
     } else if (segs[0] === 'history') {
       renderHistoryPage();
     } else if (segs[0] === 'glossary') {
-      renderGlossary();
+      renderActDetail('statut', { section: 's0' });
     } else {
       renderHome();
     }

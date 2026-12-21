@@ -1321,6 +1321,50 @@ a:hover {
   text-decoration: none;
 }
 
+/* Inline Glossary Term Tooltip (підстрочне пояснення терміна) */
+.term-tip {
+  position: relative;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--fri-lilac);
+  cursor: help;
+  color: inherit;
+}
+.term-tip:hover,
+.term-tip:focus {
+  border-bottom-color: var(--fri-purple);
+  color: var(--fri-purple);
+  outline: none;
+}
+.term-tip::after {
+  content: attr(data-def);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 290px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--fri-blackberry);
+  color: #ffffff;
+  font-size: 12.2px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.14s ease, visibility 0.14s ease;
+  z-index: 60;
+}
+.term-tip:hover::after,
+.term-tip:focus::after {
+  opacity: 1;
+  visibility: visible;
+}
+
 .hex-chip {
   display: inline-flex;
   align-items: center;
