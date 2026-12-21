@@ -19,7 +19,7 @@
   let searchUI = null;
   let toastTimer = null;
 
-  // Індекс приміток КРК за ключем "<actId>:<clauseId>"
+  // Індекс приміток Контрольно-ревізійної комісії за ключем "<actId>:<clauseId>"
   const krkByTarget = {};
   (window.FRI_KRK_NOTES || []).forEach(function (note) {
     (note.targets || []).forEach(function (t) {
@@ -27,6 +27,52 @@
       krkByTarget[t].push(note);
     });
   });
+
+  // Індекс колізійних приміток (лише для підзаконних положень і приписів — ніколи для Статуту)
+  const colByTarget = {};
+  (window.FRI_COLLISION_NOTES || []).forEach(function (note) {
+    (note.targets || []).forEach(function (t) {
+      if (!colByTarget[t]) colByTarget[t] = [];
+      colByTarget[t].push(note);
+    });
+  });
+
+  function renderCollisionNoteCard(note) {
+    return (
+      '<aside class="collision-note-card">' +
+        '<div class="collision-note-head">Примітка щодо узгодження · ' + esc(note.title) + '</div>' +
+        '<div>' + esc(note.text) + '</div>' +
+      '</aside>'
+    );
+  }
+
+  function renderPagerHtml(prevItem, nextItem, prevLabel, nextLabel) {
+    return (
+      '<nav class="pager-nav pager-nav--3col" aria-label="Навігація">' +
+        (prevItem
+          ? '<a class="pager-link" href="' + esc(prevItem.href) + '"><span class="pager-dir">← ' + esc(prevLabel) + '</span><span class="pager-name">' + esc(prevItem.name) + '</span></a>'
+          : '<div></div>') +
+        '<button type="button" class="pager-top-btn" data-scroll-top="1">↑ На початок</button>' +
+        (nextItem
+          ? '<a class="pager-link pager-link--next" href="' + esc(nextItem.href) + '"><span class="pager-dir">' + esc(nextLabel) + ' →</span><span class="pager-name">' + esc(nextItem.name) + '</span></a>'
+          : '<div></div>') +
+      '</nav>'
+    );
+  }
+
+  function wireScrollTop(container) {
+    container.querySelectorAll('[data-scroll-top]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function animateMain(main) {
+    main.classList.remove('is-animating');
+    void main.offsetWidth;
+    main.classList.add('is-animating');
+  }
 
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -192,6 +238,9 @@
         }).join('') + '</div>'
       : '';
 
+    const colNotes = act.id !== 'statut' ? (colByTarget[act.id + ':' + clause.id] || []) : [];
+    const colHtml = colNotes.length ? colNotes.map(renderCollisionNoteCard).join('') : '';
+
     const krkHtml = showKrkHere
       ? krkNotes.map(renderKrkNoteCard).join('')
       : '';
@@ -211,6 +260,7 @@
             '</span>' +
           '</p>' +
           footnotesHtml +
+          colHtml +
           krkHtml +
         '</div>' +
       '</div>'
@@ -243,35 +293,16 @@
     setActiveModeTab('codex');
     renderCodexSidebar(null, null);
 
-    const actsCount = Object.keys(window.FRI_ACTS || {}).length;
     const titles = window.FRI_CODEX.titles;
-    const articlesCount = titles.reduce(function (acc, t) { return acc + t.articles.length; }, 0);
-    const krkCount = (window.FRI_KRK_NOTES || []).length;
-    const cov = window.FRI_CODE.verifyCoverage();
-    const covPct = cov.totalClauses ? Math.round((cov.coveredClauses / cov.totalClauses) * 100) : 0;
-    const note = window.FRI_CODEX.meta.terminologyNote;
 
     const main = document.getElementById('main-content');
     main.innerHTML = (
       '<section class="hero-banner">' +
-        '<div class="hero-eyebrow">Офіційна внутрішня нормативна база · ' + esc(window.FRI_CODEX.meta.updated) + '</div>' +
         '<h1 class="hero-title">Кодекс ФРІ</h1>' +
-        '<p class="hero-desc">' + esc(window.FRI_CODEX.meta.subtitle) + '. Усі норми Статуту та підзаконних актів зведені поруч за змістовними блоками — зі збереженням 100% дослівного тексту та правозастосовних приміток Контрольно-ревізійної комісії.</p>' +
-        '<div class="hero-actions">' +
-          '<a href="#/codex/title-1/art-1-1" class="btn-primary">Почати з Розділу 1</a>' +
-          '<a href="#/acts/statut" class="btn-secondary">Читати повний Статут ФРІ</a>' +
-          '<button type="button" id="hero-search-btn" class="btn-secondary">Пошук по Кодексу</button>' +
-        '</div>' +
-        '<div class="hero-stats" data-coverage-ok="' + (cov.uncoveredCount === 0 && cov.missingRefs.length === 0) + '">' +
-          '<span><strong>' + titles.length + '</strong> змістовних розділів</span>' +
-          '<span><strong>' + articlesCount + '</strong> консолідованих статей</span>' +
-          '<span><strong>' + actsCount + '</strong> першоджерел (PDF)</span>' +
-          '<span><strong>' + cov.coveredClauses + '/' + cov.totalClauses + '</strong> норм (' + covPct + '%)</span>' +
-          '<span><strong>' + krkCount + '</strong> приміток Контрольно-ревізійної комісії</span>' +
-        '</div>' +
+        '<p class="hero-desc" style="margin-bottom:0">Консолідоване зібрання внутрішніх нормативних актів ВМГО «ФРІ». Усі норми Статуту та підзаконних актів зведені поруч за змістовними блоками — зі збереженням дослівного тексту та правозастосовних приміток Контрольно-ревізійної комісії.</p>' +
       '</section>' +
 
-      '<h2 class="section-heading">Розділи Кодексу (Titles)</h2>' +
+      '<h2 class="section-heading">Розділи Кодексу</h2>' +
       '<div class="titles-grid">' +
         titles.map(function (t) {
           return (
@@ -287,22 +318,7 @@
         }).join('') +
       '</div>'
     );
-
-    document.getElementById('hero-search-btn').addEventListener('click', function () {
-      if (searchUI) searchUI.openModal('');
-    });
-
-    renderRightToc([
-      { id: '', label: 'Швидкий доступ' }
-    ], [
-      { label: 'Статут ФРІ (жовтень 2026)', href: '#/acts/statut', badge: 'Статут' },
-      { label: 'Членські внески', href: '#/codex/title-2/art-2-3', badge: 'Розд. 2' },
-      { label: 'Конференція ФРІ', href: '#/codex/title-3/art-3-1', badge: 'Розд. 3' },
-      { label: 'Місцеві осередки', href: '#/codex/title-5/art-5-1', badge: 'Розд. 5' },
-      { label: 'Практика та приписи Контрольно-ревізійної комісії', href: '#/krk', badge: 'Приписи' },
-      { label: 'Історія Статуту (2006–2026)', href: '#/history', badge: '14 ред.' },
-      { label: 'Глосарій термінів', href: '#/glossary', badge: 'Словник' }
-    ]);
+    animateMain(main);
   }
 
   function renderOverviewCard(ov, scopeLabel) {
@@ -346,6 +362,11 @@
 
     const ov = window.FRI_OVERVIEWS && window.FRI_OVERVIEWS.titles && window.FRI_OVERVIEWS.titles[title.id];
 
+    const allTitles = window.FRI_CODEX.titles;
+    const tIdx = allTitles.findIndex(function (t) { return t.id === title.id; });
+    const prevT = tIdx > 0 ? allTitles[tIdx - 1] : null;
+    const nextT = tIdx >= 0 && tIdx < allTitles.length - 1 ? allTitles[tIdx + 1] : null;
+
     const main = document.getElementById('main-content');
     main.innerHTML = (
       '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span><span>Розділ ' + esc(title.num) + '</span></nav>' +
@@ -374,12 +395,16 @@
             '</a>'
           );
         }).join('') +
-      '</div>'
+      '</div>' +
+      renderPagerHtml(
+        prevT ? { href: '#/codex/' + prevT.id, name: 'Розділ ' + prevT.num + '. ' + prevT.title } : null,
+        nextT ? { href: '#/codex/' + nextT.id, name: 'Розділ ' + nextT.num + '. ' + nextT.title } : null,
+        'Попередній розділ',
+        'Наступний розділ'
+      )
     );
-
-    renderRightToc([], title.articles.map(function (a) {
-      return { label: a.num + ' ' + a.title, href: '#/codex/' + title.id + '/' + a.id };
-    }));
+    wireScrollTop(main);
+    animateMain(main);
   }
 
   function getFlatArticles() {
@@ -506,17 +531,17 @@
       renderOverviewCard(ov, 'глави') +
       toolbarHtml +
       blocksHtml +
-      '<nav class="pager-nav" aria-label="Навігація між статтями">' +
-        (prev
-          ? '<a class="pager-link" href="#/codex/' + prev.title.id + '/' + prev.article.id + '"><span class="pager-dir">← Попередня</span><span class="pager-name">' + esc(prev.article.num + ' ' + prev.article.title) + '</span></a>'
-          : '<div></div>') +
-        (next
-          ? '<a class="pager-link pager-link--next" href="#/codex/' + next.title.id + '/' + next.article.id + '"><span class="pager-dir">Наступна →</span><span class="pager-name">' + esc(next.article.num + ' ' + next.article.title) + '</span></a>'
-          : '<div></div>') +
-      '</nav>'
+      renderPagerHtml(
+        prev ? { href: '#/codex/' + prev.title.id + '/' + prev.article.id, name: prev.article.num + ' ' + prev.article.title } : null,
+        next ? { href: '#/codex/' + next.title.id + '/' + next.article.id, name: next.article.num + ' ' + next.article.title } : null,
+        'Попередня глава',
+        'Наступна глава'
+      )
     );
 
     wireClauseButtons(main);
+    wireScrollTop(main);
+    animateMain(main);
 
     main.querySelectorAll('[data-src-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1092,6 +1117,12 @@
     backdrop.addEventListener('click', closeMobileDrawer);
 
     window.addEventListener('hashchange', route);
+    window.addEventListener('scroll', function () {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0) + '%';
+    }, { passive: true });
     route();
   });
 })();

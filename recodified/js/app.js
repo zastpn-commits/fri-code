@@ -120,7 +120,7 @@
   function renderSidebar(activeBookId, activeArtId) {
     const container = document.getElementById('sidebar-content');
     const books = getBooks();
-    let html = '<div class="sidebar-section-label">Книги Єдиного Кодексу (' + books.length + ')</div>';
+    let html = '<div class="sidebar-section-label">Книги Зводу ФРІ (' + books.length + ')</div>';
 
     books.forEach(function (b) {
       const isExp = expandedBooks[b.id] || b.id === activeBookId;
@@ -162,7 +162,7 @@
     const baseHash = '#/' + book.id + '/' + art.id;
     const partsHtml = art.parts.map(function (p) {
       const pHash = baseHash + '?part=' + encodeURIComponent(p.num);
-      const citePrefix = 'Єдиний Кодекс ФРІ (проєкт), Книга ' + book.roman + ', Ст. ' + art.num + ', ч. ' + p.num;
+      const citePrefix = 'Звід ФРІ (проєкт), Книга ' + book.roman + ', Ст. ' + art.num + ', ч. ' + p.num;
       return (
         '<div class="clause-row clause-level-1" id="art-' + art.num + '-p-' + p.num + '">' +
           '<button type="button" class="clause-num-btn" data-copy-link="' + esc(pHash) + '" title="Копіювати посилання">' + esc(p.num) + '.</button>' +
@@ -180,18 +180,8 @@
       );
     }).join('');
 
-    const collisionsHtml = (art.collisions || []).map(function (c) {
-      return (
-        '<div class="collision-box">' +
-          '<div><span class="collision-badge">Колізія / Узгодження</span><span class="collision-title">' + esc(c.title) + '</span></div>' +
-          '<p class="collision-details">' + esc(c.details) + '</p>' +
-          '<p class="collision-resolution"><strong>Узгодження:</strong> ' + esc(c.resolution) + '</p>' +
-        '</div>'
-      );
-    }).join('');
-
     const sourcesHtml = (art.sources && art.sources.length)
-      ? '<div class="sources-footer"><span class="sources-footer-label">Джерела норми:</span>' +
+      ? '<div class="recod-sources-top"><span class="recod-sources-top-label">Джерела:</span>' +
           art.sources.map(function (s) {
             return '<a class="source-chip" href="' + esc(s.href) + '">' + esc(s.label) + ' ↗</a>';
           }).join('') +
@@ -205,11 +195,9 @@
           (isSingle
             ? '<h1 class="recod-article-title">' + esc(art.title) + '</h1>'
             : '<h2 class="recod-article-title"><a href="' + baseHash + '" style="color:inherit">' + esc(art.title) + '</a></h2>') +
-          (art.overview ? '<p class="recod-article-overview">' + esc(art.overview) + '</p>' : '') +
+          sourcesHtml +
         '</div>' +
         '<div class="recod-parts">' + partsHtml + '</div>' +
-        collisionsHtml +
-        sourcesHtml +
       '</article>'
     );
   }
@@ -228,34 +216,47 @@
     });
   }
 
+  function renderPagerHtml(prevItem, nextItem, prevLabel, nextLabel) {
+    return (
+      '<nav class="pager-nav pager-nav--3col" aria-label="Навігація">' +
+        (prevItem
+          ? '<a class="pager-link" href="' + esc(prevItem.href) + '"><span class="pager-dir">← ' + esc(prevLabel) + '</span><span class="pager-name">' + esc(prevItem.name) + '</span></a>'
+          : '<div></div>') +
+        '<button type="button" class="pager-top-btn" data-scroll-top="1">↑ На початок</button>' +
+        (nextItem
+          ? '<a class="pager-link pager-link--next" href="' + esc(nextItem.href) + '"><span class="pager-dir">' + esc(nextLabel) + ' →</span><span class="pager-name">' + esc(nextItem.name) + '</span></a>'
+          : '<div></div>') +
+      '</nav>'
+    );
+  }
+
+  function wireScrollTop(container) {
+    container.querySelectorAll('[data-scroll-top]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function animateMain(main) {
+    main.classList.remove('is-animating');
+    void main.offsetWidth;
+    main.classList.add('is-animating');
+  }
+
   function renderHome() {
     setActiveMode('books');
     renderSidebar(null, null);
 
     const books = getBooks();
-    const totalArts = books.reduce(function (s, b) { return s + b.articles.length; }, 0);
-    const totalCol = getAllCollisions().length;
 
     const main = document.getElementById('main-content');
     main.innerHTML = (
       '<section class="hero-banner">' +
-        '<div class="hero-eyebrow">Альтернативна версія · Повна рекодифікація</div>' +
-        '<h1 class="hero-title">Єдиний Кодекс ФРІ</h1>' +
-        '<p class="hero-desc">Гармонізований проєкт єдиного документа: усі 21 нормативний акт та чинні безстрокові приписи Контрольно-ревізійної комісії злиті в наскрізно пронумеровані статті без дублювань та із зафіксованими колізіями.</p>' +
-        '<div class="hero-actions">' +
-          '<a href="#/book-1" class="btn-primary">Читати з Книги I</a>' +
-          '<a href="book.html" class="btn-secondary">Книжка PDF (друк / експорт) ↓</a>' +
-          '<a href="#/collisions" class="btn-secondary">Реєстр колізій (' + totalCol + ')</a>' +
-          '<a href="../" class="btn-secondary">Чинна база ↗</a>' +
-        '</div>' +
-        '<div class="hero-stats">' +
-          '<span><strong>' + books.length + '</strong> Книг</span>' +
-          '<span><strong>' + totalArts + '</strong> наскрізних статей</span>' +
-          '<span><strong>21</strong> об’єднаний акт</span>' +
-          '<span><strong>' + totalCol + '</strong> виявлених колізій і прогалин</span>' +
-        '</div>' +
+        '<h1 class="hero-title">Звід ФРІ</h1>' +
+        '<p class="hero-desc" style="margin-bottom:0">Гармонізований проєкт єдиного документа ВМГО «ФРІ»: усі внутрішні нормативні акти та чинні безстрокові приписи Контрольно-ревізійної комісії зведені в наскрізно пронумеровані статті без дублювань.</p>' +
       '</section>' +
-      '<h2 class="section-heading">Книги Єдиного Кодексу</h2>' +
+      '<h2 class="section-heading">Книги Зводу ФРІ</h2>' +
       '<div class="titles-grid">' +
         books.map(function (b) {
           const first = b.articles[0].num;
@@ -273,14 +274,13 @@
         }).join('') +
       '</div>'
     );
-
-    const tocEl = document.getElementById('toc-content');
-    if (tocEl) tocEl.innerHTML = '';
+    animateMain(main);
   }
 
   function renderBook(bookId, artId, partNum) {
     const books = getBooks();
-    const book = books.find(function (b) { return b.id === bookId; });
+    const bIdx = books.findIndex(function (b) { return b.id === bookId; });
+    const book = bIdx >= 0 ? books[bIdx] : null;
     if (!book) return renderHome();
 
     expandedBooks[book.id] = true;
@@ -288,7 +288,6 @@
     renderSidebar(book.id, artId || null);
 
     const main = document.getElementById('main-content');
-    const toc = document.getElementById('toc-content');
 
     if (artId) {
       const art = book.articles.find(function (a) { return a.id === artId; });
@@ -301,16 +300,18 @@
       const next = idx < flat.length - 1 ? flat[idx + 1] : null;
 
       main.innerHTML = (
-        '<nav class="breadcrumbs"><a href="#/">Єдиний Кодекс</a><span class="breadcrumb-sep">/</span><a href="#/' + book.id + '">Книга ' + esc(book.roman) + '. ' + esc(book.title) + '</a><span class="breadcrumb-sep">/</span><span>Ст. ' + art.num + '</span></nav>' +
+        '<nav class="breadcrumbs"><a href="#/">Звід ФРІ</a><span class="breadcrumb-sep">/</span><a href="#/' + book.id + '">Книга ' + esc(book.roman) + '. ' + esc(book.title) + '</a><span class="breadcrumb-sep">/</span><span>Ст. ' + art.num + '</span></nav>' +
         renderArticleCard(book, art, true) +
-        '<nav class="pager-nav">' +
-          (prev ? '<a class="pager-link" href="#/' + prev.book.id + '/' + prev.art.id + '"><span class="pager-dir">← Попередня</span><span class="pager-name">Ст. ' + prev.art.num + '. ' + esc(prev.art.title) + '</span></a>' : '<div></div>') +
-          (next ? '<a class="pager-link pager-link--next" href="#/' + next.book.id + '/' + next.art.id + '"><span class="pager-dir">Наступна →</span><span class="pager-name">Ст. ' + next.art.num + '. ' + esc(next.art.title) + '</span></a>' : '<div></div>') +
-        '</nav>'
+        renderPagerHtml(
+          prev ? { href: '#/' + prev.book.id + '/' + prev.art.id, name: 'Ст. ' + prev.art.num + '. ' + prev.art.title } : null,
+          next ? { href: '#/' + next.book.id + '/' + next.art.id, name: 'Ст. ' + next.art.num + '. ' + next.art.title } : null,
+          'Попередня стаття',
+          'Наступна стаття'
+        )
       );
       wireCopy(main);
-
-      if (toc) toc.innerHTML = '';
+      wireScrollTop(main);
+      animateMain(main);
 
       if (partNum) {
         const el = document.getElementById('art-' + art.num + '-p-' + partNum);
@@ -323,10 +324,13 @@
       return;
     }
 
+    const prevB = bIdx > 0 ? books[bIdx - 1] : null;
+    const nextB = bIdx < books.length - 1 ? books[bIdx + 1] : null;
+
     main.innerHTML = (
-      '<nav class="breadcrumbs"><a href="#/">Єдиний Кодекс</a><span class="breadcrumb-sep">/</span><span>Книга ' + esc(book.roman) + '</span></nav>' +
+      '<nav class="breadcrumbs"><a href="#/">Звід ФРІ</a><span class="breadcrumb-sep">/</span><span>Книга ' + esc(book.roman) + '</span></nav>' +
       '<header class="article-header">' +
-        '<div class="article-eyebrow">Книга ' + esc(book.roman) + ' Єдиного Кодексу ФРІ</div>' +
+        '<div class="article-eyebrow">Книга ' + esc(book.roman) + ' Зводу ФРІ</div>' +
         '<h1 class="article-title">' + esc(book.title) + '</h1>' +
       '</header>' +
       '<section class="overview-card">' +
@@ -335,98 +339,98 @@
           '<div><div class="overview-row-label">Взаємодія з іншими Книгами</div><p class="overview-row-text">' + esc(book.interaction) + '</p></div>' +
         '</div>' +
       '</section>' +
-      book.articles.map(function (a) { return renderArticleCard(book, a, false); }).join('')
+      book.articles.map(function (a) { return renderArticleCard(book, a, false); }).join('') +
+      renderPagerHtml(
+        prevB ? { href: '#/' + prevB.id, name: 'Книга ' + prevB.roman + '. ' + prevB.title } : null,
+        nextB ? { href: '#/' + nextB.id, name: 'Книга ' + nextB.roman + '. ' + nextB.title } : null,
+        'Попередня книга',
+        'Наступна книга'
+      )
     );
     wireCopy(main);
-
-    if (toc) toc.innerHTML = '';
+    wireScrollTop(main);
+    animateMain(main);
   }
 
-  function renderCollisions() {
-    setActiveMode('collisions');
-    renderSidebar(null, null);
-    const items = getAllCollisions();
-
-    const main = document.getElementById('main-content');
-    main.innerHTML = (
-      '<nav class="breadcrumbs"><a href="#/">Єдиний Кодекс</a><span class="breadcrumb-sep">/</span><span>Реєстр колізій</span></nav>' +
-      '<header class="article-header">' +
-        '<div class="article-eyebrow">Юридичний аудит 21 акта</div>' +
-        '<h1 class="article-title">Виявлені колізії, прогалини та узгодження (' + items.length + ')</h1>' +
-        '<p class="article-summary">Перелік усіх розбіжностей між Статутом 2026 року, старішими положеннями (2019–2023) та приписами Контрольно-ревізійної комісії, виявлених під час повної рекодифікації.</p>' +
-      '</header>' +
-      items.map(function (it) {
-        return (
-          '<div class="collision-box" style="margin:0 0 14px">' +
-            '<div><span class="collision-badge">Ст. ' + it.article.num + '</span><span class="collision-title">' + esc(it.collision.title) + '</span></div>' +
-            '<p class="collision-details">' + esc(it.collision.details) + '</p>' +
-            '<p class="collision-resolution"><strong>Узгодження:</strong> ' + esc(it.collision.resolution) + '</p>' +
-            '<div style="margin-top:6px;font-size:12px"><a href="#/' + it.book.id + '/' + it.article.id + '" style="font-weight:600">Перейти до Ст. ' + it.article.num + '. ' + esc(it.article.title) + ' →</a></div>' +
-          '</div>'
-        );
-      }).join('')
-    );
-    const tocEl = document.getElementById('toc-content');
-    if (tocEl) tocEl.innerHTML = '';
-  }
-
-  // Search
+  // Inline Search (no modal, dropdown directly below input, single X to close)
   function initSearch() {
-    const modal = document.getElementById('search-modal');
-    const trigger = document.getElementById('search-trigger');
-    const input = document.getElementById('search-input');
-    const clearBtn = document.getElementById('search-clear-btn');
-    const closeBtn = document.getElementById('search-close-btn');
-    const meta = document.getElementById('search-meta');
-    const results = document.getElementById('search-results');
+    function wireBox(inputId, closeId, dropdownId) {
+      const input = document.getElementById(inputId);
+      const closeBtn = document.getElementById(closeId);
+      const dropdown = document.getElementById(dropdownId);
+      if (!input || !closeBtn || !dropdown) return null;
 
-    function run() {
-      const q = input.value.trim().toLowerCase();
-      clearBtn.hidden = !q;
-      if (q.length < 2) {
-        meta.textContent = 'Введіть щонайменше 2 символи для пошуку по 65 статтях.';
-        results.innerHTML = '';
-        return;
+      function closeDropdown() {
+        input.value = '';
+        dropdown.innerHTML = '';
+        dropdown.hidden = true;
+        closeBtn.hidden = true;
       }
-      const hits = [];
-      getBooks().forEach(function (b) {
-        b.articles.forEach(function (a) {
-          a.parts.forEach(function (p) {
-            const hay = ('ст. ' + a.num + ' ' + a.title + ' ' + p.text + ' ' + (p.tag || '')).toLowerCase();
-            if (hay.indexOf(q) !== -1) {
-              hits.push({ book: b, art: a, part: p });
-            }
+
+      function run() {
+        const val = input.value.trim();
+        if (!val) {
+          dropdown.innerHTML = '';
+          dropdown.hidden = true;
+          closeBtn.hidden = true;
+          return;
+        }
+        closeBtn.hidden = false;
+        const q = val.toLowerCase();
+        if (q.length < 2) {
+          dropdown.hidden = true;
+          return;
+        }
+
+        const hits = [];
+        getBooks().forEach(function (b) {
+          b.articles.forEach(function (a) {
+            a.parts.forEach(function (p) {
+              const hay = ('ст. ' + a.num + ' ' + a.title + ' ' + p.text + ' ' + (p.tag || '')).toLowerCase();
+              if (hay.indexOf(q) !== -1) hits.push({ book: b, art: a, part: p });
+            });
           });
         });
-      });
-      meta.textContent = hits.length ? 'Знайдено збігів: ' + hits.length : 'Нічого не знайдено.';
-      results.innerHTML = hits.slice(0, 50).map(function (h) {
-        return (
-          '<a class="search-result-item" href="#/' + h.book.id + '/' + h.art.id + '?part=' + h.part.num + '">' +
-            '<div class="search-result-top">' +
-              '<span class="source-badge source-badge--statut">Ст. ' + h.art.num + ', ч. ' + h.part.num + '</span>' +
-              '<span class="search-result-loc">Книга ' + esc(h.book.roman) + ' · ' + esc(h.art.title) + '</span>' +
-            '</div>' +
-            '<div class="search-result-snippet">' + esc(h.part.text.slice(0, 240)) + (h.part.text.length > 240 ? '…' : '') + '</div>' +
-          '</a>'
+
+        dropdown.hidden = false;
+        if (!hits.length) {
+          dropdown.innerHTML = '<div class="inline-search-status">Нічого не знайдено</div>';
+          return;
+        }
+
+        dropdown.innerHTML = (
+          '<div class="inline-search-status">Знайдено: ' + hits.length + '</div>' +
+          hits.slice(0, 25).map(function (h) {
+            return (
+              '<a class="inline-search-item" href="#/' + h.book.id + '/' + h.art.id + '?part=' + h.part.num + '">' +
+                '<span class="inline-search-loc">Книга ' + esc(h.book.roman) + ' · Ст. ' + h.art.num + ', ч. ' + h.part.num + ' — ' + esc(h.art.title) + '</span>' +
+                '<span class="inline-search-snip">' + esc(h.part.text.slice(0, 180)) + (h.part.text.length > 180 ? '…' : '') + '</span>' +
+              '</a>'
+            );
+          }).join('')
         );
-      }).join('');
-      results.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', close); });
+        dropdown.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeDropdown); });
+      }
+
+      input.addEventListener('input', run);
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeDropdown(); input.blur(); }
+      });
+      closeBtn.addEventListener('click', closeDropdown);
+      document.addEventListener('click', function (e) {
+        if (!dropdown.hidden && !input.parentElement.contains(e.target)) dropdown.hidden = true;
+      });
+      return { focus: function () { input.focus(); } };
     }
 
-    function open() { modal.hidden = false; document.body.style.overflow = 'hidden'; input.focus(); run(); }
-    function close() { modal.hidden = true; document.body.style.overflow = ''; }
-
-    trigger.addEventListener('click', open);
-    const mobileTrigger = document.getElementById('mobile-search-trigger');
-    if (mobileTrigger) mobileTrigger.addEventListener('click', open);
-    closeBtn.addEventListener('click', close);
-    clearBtn.addEventListener('click', function () { input.value = ''; input.focus(); run(); });
-    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
-    input.addEventListener('input', run);
+    const desktopBox = wireBox('search-input', 'search-close-btn', 'search-dropdown');
+    wireBox('mobile-search-input', 'mobile-search-close', 'mobile-search-dropdown');
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !modal.hidden) close();
-      if (e.key === '/' && modal.hidden && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); open(); }
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && desktopBox) {
+        e.preventDefault();
+        desktopBox.focus();
+      }
     });
   }
 
@@ -442,15 +446,11 @@
       });
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (segs.length === 0) renderHome();
-    else if (segs[0] === 'collisions') renderCollisions();
+    if (segs.length === 0 || segs[0] === 'collisions') renderHome();
     else renderBook(segs[0], segs[1] || null, partNum);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    const cEl = document.getElementById('collisions-count');
-    if (cEl) cEl.textContent = String(getAllCollisions().length);
-
     initSearch();
     const menuBtn = document.getElementById('mobile-menu-btn');
     const closeBtn = document.getElementById('mobile-close-btn');
@@ -464,6 +464,12 @@
     backdrop.addEventListener('click', closeMobileDrawer);
 
     window.addEventListener('hashchange', route);
+    window.addEventListener('scroll', function () {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0) + '%';
+    }, { passive: true });
     route();
   });
 })();

@@ -199,119 +199,95 @@ window.FRI_SEARCH = (function () {
     return out;
   }
 
-  // UI Модального вікна пошуку
+  // Вбудований пошуковий рядок із випадаючим списком (без модалки, один хрестик ✕ закриває)
   function initUI() {
-    const modal = document.getElementById('search-modal');
-    const trigger = document.getElementById('search-trigger');
-    const input = document.getElementById('search-input');
-    const clearBtn = document.getElementById('search-clear-btn');
-    const closeBtn = document.getElementById('search-close-btn');
-    const filtersEl = document.getElementById('search-filters');
-    const metaEl = document.getElementById('search-meta');
-    const resultsEl = document.getElementById('search-results');
+    function wireBox(inputId, closeId, dropdownId) {
+      const input = document.getElementById(inputId);
+      const closeBtn = document.getElementById(closeId);
+      const dropdown = document.getElementById(dropdownId);
+      if (!input || !closeBtn || !dropdown) return null;
 
-    function renderFilters() {
-      const titles = window.FRI_CODEX.titles;
-      let html = '<button type="button" class="filter-pill' + (activeTitleFilter === 'all' ? ' active' : '') + '" data-filter="all">Усі розділи</button>';
-      titles.forEach(function (t) {
-        html += '<button type="button" class="filter-pill' + (activeTitleFilter === t.id ? ' active' : '') + '" data-filter="' + t.id + '">Розд. ' + t.num + '</button>';
-      });
-      filtersEl.innerHTML = html;
-      filtersEl.querySelectorAll('.filter-pill').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          activeTitleFilter = btn.getAttribute('data-filter');
-          renderFilters();
-          runSearch();
-        });
-      });
-    }
-
-    function runSearch() {
-      const val = input.value.trim();
-      clearBtn.hidden = !val;
-      if (val.length < 2) {
-        metaEl.textContent = 'Введіть щонайменше 2 символи. Підтримується пошук за синонімами («осередок» знайде і «відокремлений підрозділ»).';
-        resultsEl.innerHTML = '';
-        return;
+      function closeDropdown() {
+        input.value = '';
+        dropdown.innerHTML = '';
+        dropdown.hidden = true;
+        closeBtn.hidden = true;
       }
 
-      const hits = query(val, activeTitleFilter);
-      metaEl.textContent = hits.length
-        ? 'Знайдено збігів: ' + hits.length + (hits.length === 60 ? ' (показано перші 60)' : '')
-        : 'За запитом «' + val + '» нічого не знайдено.';
+      function runSearch() {
+        const val = input.value.trim();
+        if (!val) {
+          dropdown.innerHTML = '';
+          dropdown.hidden = true;
+          closeBtn.hidden = true;
+          return;
+        }
+        closeBtn.hidden = false;
+        if (val.length < 2) {
+          dropdown.hidden = true;
+          return;
+        }
 
-      resultsEl.innerHTML = hits.map(function (h) {
-        const href = h.loc
-          ? '#/codex/' + h.loc.titleId + '/' + h.loc.articleId + '?act=' + encodeURIComponent(h.actId) + '&clause=' + encodeURIComponent(h.clauseId)
-          : '#/acts/' + h.actId + '?clause=' + encodeURIComponent(h.clauseId);
-        const locLabel = h.loc
-          ? 'Розділ ' + h.loc.titleNum + ' · ' + h.loc.articleNum + ' ' + h.loc.articleTitle
-          : h.actShort;
-        const badgeCls = h.actId === 'statut' ? 'source-badge--statut' : 'source-badge--subordinate';
-        return (
-          '<a class="search-result-item" href="' + href + '">' +
-            '<div class="search-result-top">' +
-              '<span class="source-badge ' + badgeCls + '">' + window.FRI_XREF.escapeHtml(h.actShort) + ' · ' + window.FRI_XREF.escapeHtml(h.clauseNum || h.clauseId) + '</span>' +
-              '<span class="search-result-loc">' + window.FRI_XREF.escapeHtml(locLabel) + '</span>' +
-            '</div>' +
-            '<div class="search-result-snippet">' + highlightSnippet(h.text, val) + '</div>' +
-          '</a>'
+        const hits = query(val, 'all');
+        dropdown.hidden = false;
+
+        if (!hits.length) {
+          dropdown.innerHTML = '<div class="inline-search-status">Нічого не знайдено</div>';
+          return;
+        }
+
+        dropdown.innerHTML = (
+          '<div class="inline-search-status">Знайдено: ' + hits.length + (hits.length === 60 ? '+' : '') + '</div>' +
+          hits.slice(0, 25).map(function (h) {
+            const href = h.loc
+              ? '#/codex/' + h.loc.titleId + '/' + h.loc.articleId + '?act=' + encodeURIComponent(h.actId) + '&clause=' + encodeURIComponent(h.clauseId)
+              : '#/acts/' + h.actId + '?clause=' + encodeURIComponent(h.clauseId);
+            const locLabel = h.loc
+              ? 'Розд. ' + h.loc.titleNum + ' · ' + h.loc.articleNum + ' · ' + h.actShort + ' ' + (h.clauseNum || h.clauseId)
+              : h.actShort + ' · ' + (h.clauseNum || h.clauseId);
+            return (
+              '<a class="inline-search-item" href="' + href + '">' +
+                '<span class="inline-search-loc">' + window.FRI_XREF.escapeHtml(locLabel) + '</span>' +
+                '<span class="inline-search-snip">' + highlightSnippet(h.text, val) + '</span>' +
+              '</a>'
+            );
+          }).join('')
         );
-      }).join('');
 
-      resultsEl.querySelectorAll('.search-result-item').forEach(function (a) {
-        a.addEventListener('click', closeModal);
-      });
-    }
-
-    function openModal(initialQuery) {
-      renderFilters();
-      modal.hidden = false;
-      document.body.style.overflow = 'hidden';
-      if (typeof initialQuery === 'string') {
-        input.value = initialQuery;
+        dropdown.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', closeDropdown);
+        });
       }
-      input.focus();
-      input.select();
-      runSearch();
+
+      input.addEventListener('input', runSearch);
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeDropdown();
+          input.blur();
+        }
+      });
+      closeBtn.addEventListener('click', closeDropdown);
+      document.addEventListener('click', function (e) {
+        if (!dropdown.hidden && !input.parentElement.contains(e.target)) {
+          dropdown.hidden = true;
+        }
+      });
+
+      return { focus: function () { input.focus(); } };
     }
 
-    function closeModal() {
-      modal.hidden = true;
-      document.body.style.overflow = '';
-    }
-
-    trigger.addEventListener('click', function () { openModal(); });
-    const mobileTrigger = document.getElementById('mobile-search-trigger');
-    if (mobileTrigger) mobileTrigger.addEventListener('click', function () { openModal(); });
-    closeBtn.addEventListener('click', closeModal);
-    clearBtn.addEventListener('click', function () {
-      input.value = '';
-      input.focus();
-      runSearch();
-    });
-    modal.addEventListener('click', function (e) {
-      if (e.target === modal) closeModal();
-    });
-    input.addEventListener('input', runSearch);
+    const desktopBox = wireBox('search-input', 'search-close-btn', 'search-dropdown');
+    wireBox('mobile-search-input', 'mobile-search-close', 'mobile-search-dropdown');
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !modal.hidden) {
-        closeModal();
-        return;
-      }
-      if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && desktopBox) {
         e.preventDefault();
-        openModal();
-        return;
-      }
-      if (e.key === '/' && modal.hidden && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
-        e.preventDefault();
-        openModal();
+        desktopBox.focus();
       }
     });
 
-    return { openModal: openModal, closeModal: closeModal };
+    return { openModal: function () { if (desktopBox) desktopBox.focus(); } };
   }
 
   return {

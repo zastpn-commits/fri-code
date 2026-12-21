@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Кодекс ФРІ — Зібрання внутрішніх нормативних актів ВМГО «ФРІ»</title>
-  <meta name="description" content="Кодекс ФРІ — консолідоване структуроване зібрання Статуту, положень, регламентів, концепцій та практики Контрольно-ревізійної комісії Всеукраїнської молодіжної громадської організації «Фундація Регіональних Ініціатив».">
+  <title>Кодекс ФРІ — Внутрішні нормативні акти ФРІ</title>
+  <meta name="description" content="Кодекс ФРІ — консолідоване зібрання Статуту, положень, регламентів, концепцій та практики Контрольно-ревізійної комісії ВМГО «ФРІ».">
   <link rel="preconnect" href="https://agentyzmin.github.io" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,32 +13,31 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
   <div class="portal-frame">
-    <!-- Upper Vibrant Brand Banner (Rada-inspired) -->
+    <!-- Upper Vibrant Brand Banner -->
     <header class="site-header" role="banner">
       <div class="header-banner">
         <div class="header-banner-inner">
           <div class="header-brand-block">
+            <a href="https://fri.com.ua" target="_blank" rel="noopener" class="fri-logo-wrap" aria-label="Фундація Регіональних Ініціатив — fri.com.ua">
+              <img class="fri-logo-img" src="assets/fri-logo.png" alt="Логотип ФРІ" width="84" height="84">
+            </a>
             <a href="#/" class="brand-link" aria-label="Кодекс ФРІ — На головну">
-              <span class="fri-logo-wrap">
-                <img class="fri-logo-img" src="assets/fri-logo.png" alt="Логотип ФРІ" width="84" height="84">
-              </span>
               <span class="brand-text">
                 <span class="brand-top-row">
                   <span class="brand-title">КОДЕКС ФРІ</span>
                   <span class="brand-org">ФУНДАЦІЯ<br>РЕГІОНАЛЬНИХ ІНІЦІАТИВ</span>
-                  <span class="brand-pill">2026</span>
+                  <span class="brand-pill">BETA</span>
                 </span>
-                <span class="brand-sub">Зібрання внутрішніх нормативних актів ВМГО «ФРІ»</span>
-                <span class="brand-kicker">НОРМАТИВНА БАЗА · 21 АКТ · ПРАКТИКА КОНТРОЛЬНО-РЕВІЗІЙНОЇ КОМІСІЇ</span>
               </span>
             </a>
           </div>
 
           <div class="header-utilities">
-            <a href="recodified/" class="header-util-link" title="Альтернативна версія: повна рекодифікація в 65 статей">
+            <a href="recodified/" class="header-util-link" title="Рекодифікована версія: Звід ФРІ у 65 статтях">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              <span>Єдиний Кодекс (рекодифікація) ↗</span>
+              <span>Звід ФРІ (рекодифікація) ↗</span>
             </a>
             <a href="#/history" class="header-util-link">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -47,18 +46,23 @@
           </div>
         </div>
       </div>
+      <div class="beta-strip" role="note">
+        <strong>BETA:</strong> сайт перебуває в тестовому режимі — не всі положення можуть бути актуальними.
+      </div>
     </header>
 
-    <!-- Mobile-Only Compact Top Bar (hidden on desktop) -->
+    <!-- Mobile-Only Top Bar: high-contrast hamburger + inline search input -->
     <nav class="header-navbar mobile-only-bar" aria-label="Мобільна навігація">
       <div class="header-navbar-inner">
-        <button id="mobile-menu-btn" class="icon-btn nav-icon-btn" aria-label="Відкрити навігацію" aria-expanded="false">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <button id="mobile-menu-btn" class="icon-btn mobile-hamburger-btn" aria-label="Відкрити меню" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-        <span class="mobile-nav-brand">Навігація по Кодексу</span>
-        <button id="mobile-search-trigger" class="icon-btn nav-icon-btn" type="button" aria-label="Пошук по Кодексу" title="Пошук по Кодексу (/)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </button>
+        <div class="inline-search-wrap mobile-search-box">
+          <svg class="inline-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="mobile-search-input" class="inline-search-input" type="text" placeholder="Пошук по Кодексу…" autocomplete="off" spellcheck="false" aria-label="Пошук по Кодексу">
+          <button id="mobile-search-close" class="inline-search-close" type="button" aria-label="Закрити пошук" hidden>✕</button>
+          <div id="mobile-search-dropdown" class="inline-search-dropdown" hidden></div>
+        </div>
       </div>
     </nav>
 
@@ -68,15 +72,16 @@
       <aside id="sidebar" class="sidebar" aria-label="Навігація по Кодексу">
         <div class="sidebar-panel">
           <div class="sidebar-mobile-header mobile-only">
-            <span class="sidebar-mobile-title">Навігація</span>
+            <span class="sidebar-mobile-title">Кодекс ФРІ</span>
             <button id="mobile-close-btn" class="icon-btn" aria-label="Закрити меню">✕</button>
           </div>
           <div class="sidebar-search-wrap">
-            <button id="search-trigger" class="search-trigger sidebar-search-btn" type="button" aria-label="Пошук по Кодексу">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <span class="search-trigger-text">Пошук по Кодексу…</span>
-              <kbd class="search-kbd">/</kbd>
-            </button>
+            <div class="inline-search-wrap">
+              <svg class="inline-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="search-input" class="inline-search-input" type="text" placeholder="Пошук по Кодексу…" autocomplete="off" spellcheck="false" aria-label="Пошук по Кодексу">
+              <button id="search-close-btn" class="inline-search-close" type="button" aria-label="Закрити пошук" hidden>✕</button>
+              <div id="search-dropdown" class="inline-search-dropdown" hidden></div>
+            </div>
           </div>
           <nav class="sidebar-quick-links" aria-label="Розділи бази">
             <a href="#/acts" class="sidebar-quick-btn mode-tab" data-mode="acts">
@@ -90,7 +95,7 @@
           <div class="sidebar-mobile-modes mobile-only">
             <a href="#/" class="mode-tab" data-mode="codex">Кодекс</a>
             <a href="#/history" class="mode-tab" data-mode="history">Історія Статуту</a>
-            <a href="recodified/" class="mode-tab">Рекодифікація ↗</a>
+            <a href="recodified/" class="mode-tab">Звід ФРІ ↗</a>
           </div>
           <div id="sidebar-content" class="sidebar-content"></div>
         </div>
@@ -102,28 +107,10 @@
     </div>
   </div>
 
-  <!-- Search Modal -->
-  <div id="search-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
-    <div class="modal-card search-modal-card">
-      <div class="search-modal-header">
-        <h2 id="search-modal-title" class="sr-only">Пошук по Кодексу ФРІ</h2>
-        <div class="search-input-wrap">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="search-input" type="search" placeholder="Шукати норми, терміни, номери пунктів (напр. «осередок», «внески», «Сенат», «4.14»)…" autocomplete="off" spellcheck="false">
-          <button id="search-clear-btn" class="icon-btn" type="button" aria-label="Очистити" hidden>✕</button>
-        </div>
-        <button id="search-close-btn" class="btn-ghost" type="button">Esc</button>
-      </div>
-      <div class="search-filters" id="search-filters"></div>
-      <div class="search-meta" id="search-meta"></div>
-      <div class="search-results" id="search-results"></div>
-    </div>
-  </div>
-
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Data Modules (Level 1: 20 Verbatim Acts) -->
+  <!-- Data Modules (Level 1: Verbatim Acts) -->
   <script src="data/acts/acts-statut.js"></script>
   <script src="data/acts/acts-governance.js"></script>
   <script src="data/acts/acts-branches.js"></script>
@@ -133,8 +120,9 @@
   <script src="data/acts/acts-docs.js"></script>
   <script src="data/acts/acts-brand.js"></script>
 
-  <!-- Data Modules (Level 2: Consolidated Codex + KRK Directives) -->
+  <!-- Data Modules (Level 2: Consolidated Codex + Practice & Collision Notes) -->
   <script src="data/krk-notes.js"></script>
+  <script src="data/collision-notes.js"></script>
   <script src="data/overviews.js"></script>
   <script src="data/statut-history.js"></script>
   <script src="data/codex.js"></script>

@@ -59,14 +59,22 @@
   color: var(--fri-pasque);
 }
 .recod-article-title {
-  margin: 3px 0 4px;
+  margin: 3px 0 6px;
   font-size: 19px;
   font-weight: 700;
   color: var(--fri-blackberry);
 }
-.recod-article-overview {
-  margin: 0;
-  font-size: 13.5px;
+.recod-sources-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.recod-sources-top-label {
+  font-weight: 600;
   color: var(--text-secondary);
 }
 

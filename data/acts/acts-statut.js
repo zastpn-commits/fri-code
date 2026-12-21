@@ -3,7 +3,7 @@ window.FRI_ACTS = window.FRI_ACTS || {};
 window.FRI_ACTS['statut'] = {
   id: 'statut',
   shortTitle: 'Статут ФРІ',
-  title: 'Статут ВМГО «Фундація Регіональних Ініціатив»',
+  title: 'Статут ВМГО «ФРІ»',
   officialTitle: 'СТАТУТ ВСЕУКРАЇНСЬКОЇ МОЛОДІЖНОЇ ГРОМАДСЬКОЇ ОРГАНІЗАЦІЇ «ФУНДАЦІЯ РЕГІОНАЛЬНИХ ІНІЦІАТИВ»',
   type: 'statut',
   typeLabel: 'Статут',

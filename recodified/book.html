@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Єдиний Кодекс ФРІ — Книжкове видання (PDF)</title>
+  <title>Звід ФРІ — Книжкове видання (PDF)</title>
   <link rel="preconnect" href="https://agentyzmin.github.io" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -403,9 +403,7 @@
       <div class="toolbar-left">
         <a href="index.html" class="toolbar-back">← До інтерактивної версії</a>
         <div class="toolbar-checks">
-          <label><input type="checkbox" id="opt-collisions" checked> Примітки про колізії</label>
           <label><input type="checkbox" id="opt-sources" checked> Джерела та посилання на приписи</label>
-          <label><input type="checkbox" id="opt-appendix" checked> Реєстр колізій у кінці</label>
         </div>
       </div>
       <button type="button" class="btn-save-pdf" id="btn-print">Зберегти як PDF / Друкувати</button>
@@ -485,12 +483,11 @@
         '<section class="title-page">' +
           '<img class="title-logo" src="../assets/fri-logo.png" alt="Логотип ФРІ">' +
           '<div class="title-org">Всеукраїнська молодіжна громадська організація<br>«Фундація Регіональних Ініціатив»</div>' +
-          '<h1 class="title-main">ЄДИНИЙ КОДЕКС ФРІ</h1>' +
-          '<p class="title-sub">Проєкт повної рекодифікації внутрішніх нормативних актів та правозастосовної практики Контрольно-ревізійної комісії</p>' +
+          '<h1 class="title-main">ЗВІД ФРІ</h1>' +
+          '<p class="title-sub">Проєкт повної рекодифікації внутрішніх нормативних актів та практики Контрольно-ревізійної комісії (бета-версія)</p>' +
           '<div class="title-meta-box">' +
             '<div><strong>Структура:</strong> ' + books.length + ' Книг · ' + totalArts + ' наскрізних статей</div>' +
             '<div><strong>Нормативна база:</strong> Статут ФРІ (04.10.2026), 20 внутрішніх положень, регламентів, концепцій і правил використання символіки + чинні системні приписи Контрольно-ревізійної комісії</div>' +
-            '<div><strong>Юридичний аудит:</strong> виявлено та зафіксовано ' + collisions.length + ' колізій і прогалин</div>' +
           '</div>' +
           '<div class="title-footer">Україна · 2026</div>' +
         '</section>'
@@ -511,9 +508,6 @@
               '</div>'
             );
           }).join('') +
-          '<div class="toc-book appendix-section">' +
-            '<div class="toc-book-head"><a href="#appendix-collisions">Додаток. Реєстр виявлених колізій та прогалин (' + collisions.length + ')</a></div>' +
-          '</div>' +
         '</section>'
       );
 
@@ -551,9 +545,8 @@
               return (
                 '<article class="book-article" id="' + a.id + '">' +
                   '<h3 class="art-title"><span class="art-num">Стаття ' + a.num + '.</span>' + esc(a.title) + '</h3>' +
-                  partsHtml +
-                  colHtml +
                   srcHtml +
+                  partsHtml +
                 '</article>'
               );
             }).join('') +
@@ -579,20 +572,14 @@
         '</section>'
       );
 
-      document.getElementById('book-root').innerHTML = titlePageHtml + tocHtml + booksHtml + appendixHtml;
+      document.getElementById('book-root').innerHTML = titlePageHtml + tocHtml + booksHtml;
 
       document.getElementById('btn-print').addEventListener('click', function () {
         window.print();
       });
 
-      document.getElementById('opt-collisions').addEventListener('change', function (e) {
-        document.body.classList.toggle('hide-collisions', !e.target.checked);
-      });
       document.getElementById('opt-sources').addEventListener('change', function (e) {
         document.body.classList.toggle('hide-sources', !e.target.checked);
-      });
-      document.getElementById('opt-appendix').addEventListener('change', function (e) {
-        document.body.classList.toggle('hide-appendix', !e.target.checked);
       });
     })();
   </script>
