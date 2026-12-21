@@ -99,6 +99,22 @@ window.FRI_CODEX = {
             { actId: 'statut', sectionId: 's21' },
             { actId: 'statut', sectionId: 's22' }
           ]
+        },
+        {
+          id: 'art-1-5',
+          num: '§ 1.5',
+          title: 'Символіка, логотип та фірмовий стиль (Логобук 2026)',
+          summary: 'Статутні засади символіки ФРІ, припис КРК № 12-10 та повні правила використання логотипа, шрифту Road UI, палітри HEX/RGB/CMYK, охоронного поля і заборон.',
+          blocks: [
+            { actId: 'statut', sectionId: 's2', fromClause: '2.6', toClause: '2.6', heading: 'Статутне право на символіку', excerpt: true },
+            { actId: 'statut', sectionId: 's10', fromClause: '10.13.1', toClause: '10.13.1', heading: 'Затвердження символіки та правил її використання Сенатом', excerpt: true },
+            { actId: 'logobook-2026', sectionId: 's1' },
+            { actId: 'logobook-2026', sectionId: 's2' },
+            { actId: 'logobook-2026', sectionId: 's3' },
+            { actId: 'logobook-2026', sectionId: 's4' },
+            { actId: 'logobook-2026', sectionId: 's5' },
+            { actId: 'logobook-2026', sectionId: 's6' }
+          ]
         }
       ]
     },

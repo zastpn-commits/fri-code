@@ -51,6 +51,14 @@ window.FRI_XREF = (function () {
       });
     });
 
+    // 3. Кольорові зразки біля HEX-кодів (напр., у Логобуці ФРІ)
+    html = html.replace(/(<a\b[^>]*>[\s\S]*?<\/a>)|([^<]+)/gi, function (full, anchor, textPart) {
+      if (anchor) return anchor;
+      return textPart.replace(/#[0-9a-fA-F]{6}\b/g, function (hex) {
+        return '<span class="hex-chip"><span class="hex-swatch" style="background:' + hex + '"></span><code>' + hex + '</code></span>';
+      });
+    });
+
     return html;
   }
 
