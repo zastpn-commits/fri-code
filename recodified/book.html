@@ -425,6 +425,31 @@
           .replace(/"/g, '&quot;');
       }
 
+      const ABBR_RE = /(?:^|[\s(«])(?:п|пп|ст|ч|розд|р|рр|м|с|смт|грн|тис|мін|макс|напр|зокр|див|ім|т|ін|д|о|в|вул|кв|обл|р-н|№|\d+|[А-ЯІЇЄҐA-Z])\.$/i;
+
+      function splitSentences(para) {
+        const sentences = [];
+        let buf = '';
+        const tokens = para.split(/(\s+)/);
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (/^\s+$/.test(tok)) {
+            const next = tokens[i + 1] || '';
+            const prevTrim = buf.trim();
+            const endsSentence = /[.!?»)"']$/.test(prevTrim) && /[.!?][»)"']*$/.test(prevTrim);
+            const startsUpper = /^[«"'(]*[А-ЯІЇЄҐA-Z]/.test(next);
+            if (endsSentence && startsUpper && !ABBR_RE.test(prevTrim)) {
+              sentences.push(prevTrim);
+              buf = '';
+              continue;
+            }
+          }
+          buf += tok;
+        }
+        if (buf.trim()) sentences.push(buf.trim());
+        return sentences.length ? sentences : [para];
+      }
+
       function formatText(s, tagHtml) {
         const html = esc(s).replace(/#[0-9a-fA-F]{6}\b/g, function (hex) {
           return '<span class="hex-dot" style="background:' + hex + '"></span><strong>' + hex + '</strong>';
@@ -438,8 +463,11 @@
             const lead = parts[0].trim();
             const items = parts.slice(1).map(function (x) { return x.trim(); }).filter(Boolean);
             if (items.length >= 2) {
-              if (lead && !/^(?:\(\d+\)|\d+\))/.test(lead)) out.push('<span class="b-para">' + lead + '</span>');
-              else if (lead) items.unshift(lead);
+              if (lead && !/^(?:\(\d+\)|\d+\))/.test(lead)) {
+                splitSentences(lead).forEach(function (sent) { out.push('<span class="b-para">' + sent + '</span>'); });
+              } else if (lead) {
+                items.unshift(lead);
+              }
               out.push('<span class="b-list">' + items.map(function (it, idx) {
                 const endTag = idx === items.length - 1 ? suffix : '';
                 const m = it.match(/^(\(\d+\)|\d+\))\s+([\s\S]+)$/);
@@ -455,7 +483,7 @@
             const rest = para.slice(cIdx + 1).trim();
             const semiItems = rest.split(/;\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
             if (semiItems.length >= 3 && lead.length < 260) {
-              out.push('<span class="b-para">' + lead + '</span>');
+              splitSentences(lead).forEach(function (sent) { out.push('<span class="b-para">' + sent + '</span>'); });
               out.push('<span class="b-list">' + semiItems.map(function (it, idx) {
                 const endTag = idx === semiItems.length - 1 ? suffix : '';
                 return '<span class="b-list-item"><span class="b-list-num">•</span>' + it + (idx < semiItems.length - 1 ? ';' : '') + endTag + '</span>';
@@ -463,7 +491,10 @@
               return;
             }
           }
-          out.push('<span class="b-para">' + para + suffix + '</span>');
+          const sents = splitSentences(para);
+          sents.forEach(function (sent, sIdx) {
+            out.push('<span class="b-para">' + sent + (sIdx === sents.length - 1 ? suffix : '') + '</span>');
+          });
         });
         return out.join('');
       }

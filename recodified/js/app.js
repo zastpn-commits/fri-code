@@ -11,6 +11,31 @@
       .replace(/'/g, '&#39;');
   }
 
+  const ABBR_RE = /(?:^|[\s(«])(?:п|пп|ст|ч|розд|р|рр|м|с|смт|грн|тис|мін|макс|напр|зокр|див|ім|т|ін|д|о|в|вул|кв|обл|р-н|№|\d+|[А-ЯІЇЄҐA-Z])\.$/i;
+
+  function splitSentences(para) {
+    const sentences = [];
+    let buf = '';
+    const tokens = para.split(/(\s+)/);
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (/^\s+$/.test(tok)) {
+        const next = tokens[i + 1] || '';
+        const prevTrim = buf.trim();
+        const endsSentence = /[.!?»)"']$/.test(prevTrim) && /[.!?][»)"']*$/.test(prevTrim);
+        const startsUpper = /^[«"'(]*[А-ЯІЇЄҐA-Z]/.test(next);
+        if (endsSentence && startsUpper && !ABBR_RE.test(prevTrim)) {
+          sentences.push(prevTrim);
+          buf = '';
+          continue;
+        }
+      }
+      buf += tok;
+    }
+    if (buf.trim()) sentences.push(buf.trim());
+    return sentences.length ? sentences : [para];
+  }
+
   function formatText(text) {
     const html = esc(text).replace(/#[0-9a-fA-F]{6}\b/g, function (hex) {
       return '<span class="hex-chip"><span class="hex-swatch" style="background:' + hex + '"></span><code>' + hex + '</code></span>';
@@ -25,8 +50,13 @@
         const lead = parts[0].trim();
         const items = parts.slice(1).map(function (s) { return s.trim(); }).filter(Boolean);
         if (items.length >= 2) {
-          if (lead && !/^(?:\(\d+\)|\d+\))/.test(lead)) out.push('<span class="clause-para">' + lead + '</span>');
-          else if (lead) items.unshift(lead);
+          if (lead && !/^(?:\(\d+\)|\d+\))/.test(lead)) {
+            splitSentences(lead).forEach(function (sent) {
+              out.push('<span class="clause-para">' + sent + '</span>');
+            });
+          } else if (lead) {
+            items.unshift(lead);
+          }
           out.push(
             '<span class="inline-list">' +
               items.map(function (it) {
@@ -46,7 +76,9 @@
         const rest = para.slice(cIdx + 1).trim();
         const semiItems = rest.split(/;\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
         if (semiItems.length >= 3 && lead.length < 260) {
-          out.push('<span class="clause-para">' + lead + '</span>');
+          splitSentences(lead).forEach(function (sent) {
+            out.push('<span class="clause-para">' + sent + '</span>');
+          });
           out.push(
             '<span class="inline-list">' +
               semiItems.map(function (it, idx) {
@@ -59,7 +91,9 @@
         }
       }
 
-      out.push('<span class="clause-para">' + para + '</span>');
+      splitSentences(para).forEach(function (sent) {
+        out.push('<span class="clause-para">' + sent + '</span>');
+      });
     });
 
     return out.join('');
