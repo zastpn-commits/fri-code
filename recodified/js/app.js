@@ -274,12 +274,8 @@
       '</div>'
     );
 
-    document.getElementById('toc-content').innerHTML =
-      '<div class="toc-sources-box"><h3 class="toc-heading">Порівняння версій</h3>' +
-      '<div class="toc-source-item"><a href="../">Чинна база (21 акт дослівно) ↗</a></div>' +
-      '<div class="toc-source-item"><a href="../#/history">Історія Статуту (2006–2026) ↗</a></div>' +
-      '<div class="toc-source-item"><a href="#/collisions">Реєстр колізій (' + totalCol + ')</a></div>' +
-      '</div>';
+    const tocEl = document.getElementById('toc-content');
+    if (tocEl) tocEl.innerHTML = '';
   }
 
   function renderBook(bookId, artId, partNum) {
@@ -314,11 +310,7 @@
       );
       wireCopy(main);
 
-      toc.innerHTML =
-        '<h3 class="toc-heading">Статті Книги ' + esc(book.roman) + '</h3><ul class="toc-list">' +
-        book.articles.map(function (a) {
-          return '<li><a class="toc-link' + (a.id === art.id ? ' active' : '') + '" href="#/' + book.id + '/' + a.id + '">Ст. ' + a.num + '. ' + esc(a.title) + '</a></li>';
-        }).join('') + '</ul>';
+      if (toc) toc.innerHTML = '';
 
       if (partNum) {
         const el = document.getElementById('art-' + art.num + '-p-' + partNum);
@@ -347,11 +339,7 @@
     );
     wireCopy(main);
 
-    toc.innerHTML =
-      '<h3 class="toc-heading">На цій сторінці</h3><ul class="toc-list">' +
-      book.articles.map(function (a) {
-        return '<li><a class="toc-link" href="#/' + book.id + '/' + a.id + '">Ст. ' + a.num + '. ' + esc(a.title) + '</a></li>';
-      }).join('') + '</ul>';
+    if (toc) toc.innerHTML = '';
   }
 
   function renderCollisions() {
@@ -378,7 +366,8 @@
         );
       }).join('')
     );
-    document.getElementById('toc-content').innerHTML = '';
+    const tocEl = document.getElementById('toc-content');
+    if (tocEl) tocEl.innerHTML = '';
   }
 
   // Search
@@ -429,6 +418,8 @@
     function close() { modal.hidden = true; document.body.style.overflow = ''; }
 
     trigger.addEventListener('click', open);
+    const mobileTrigger = document.getElementById('mobile-search-trigger');
+    if (mobileTrigger) mobileTrigger.addEventListener('click', open);
     closeBtn.addEventListener('click', close);
     clearBtn.addEventListener('click', function () { input.value = ''; input.focus(); run(); });
     modal.addEventListener('click', function (e) { if (e.target === modal) close(); });

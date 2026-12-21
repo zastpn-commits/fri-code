@@ -282,6 +282,8 @@ window.FRI_SEARCH = (function () {
     }
 
     trigger.addEventListener('click', function () { openModal(); });
+    const mobileTrigger = document.getElementById('mobile-search-trigger');
+    if (mobileTrigger) mobileTrigger.addEventListener('click', function () { openModal(); });
     closeBtn.addEventListener('click', closeModal);
     clearBtn.addEventListener('click', function () {
       input.value = '';

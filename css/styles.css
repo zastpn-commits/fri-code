@@ -285,13 +285,27 @@ a:hover {
   display: none;
 }
 
-/* ---------- 3-Column App Shell ---------- */
+/* ---------- 2-Column App Shell ---------- */
 .app-shell {
-  max-width: 1560px;
+  max-width: 1440px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--toc-w);
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   min-height: calc(100vh - var(--header-h));
+}
+
+.sidebar-search-wrap {
+  margin-bottom: 14px;
+}
+.sidebar-search-btn {
+  width: 100%;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid var(--border-med);
+  padding: 8px 11px;
+}
+.sidebar-search-btn:hover {
+  border-color: var(--fri-purple);
 }
 
 /* Left Sidebar */
@@ -434,8 +448,8 @@ a:hover {
 
 /* Main Content Area */
 .main-content {
-  padding: 28px 44px 72px;
-  max-width: 920px;
+  padding: 30px 48px 72px;
+  max-width: 960px;
   width: 100%;
   margin: 0 auto;
   outline: none;
@@ -1538,8 +1552,10 @@ a:hover {
     min-width: auto;
     padding: 7px 10px;
   }
-  .search-trigger-text,
-  .search-kbd {
+  .sidebar-search-btn .search-trigger-text {
+    display: inline;
+  }
+  .sidebar-search-btn .search-kbd {
     display: none;
   }
 

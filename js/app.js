@@ -937,9 +937,10 @@
     renderRightToc([], []);
   }
 
-  // ---------- Right TOC & ScrollSpy ----------
+  // ---------- Right TOC (optional) ----------
   function renderRightToc(tocItems, sourceLinks) {
     const el = document.getElementById('toc-content');
+    if (!el) return;
     let html = '';
 
     if (tocItems && tocItems.length && tocItems[0].id) {
