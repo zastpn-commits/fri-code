@@ -9,7 +9,11 @@
   const state = {
     sourceFilter: 'all', // 'all' | 'statut' | 'subordinate'
     showKrk: true,
-    expandedTitles: {}
+    expandedTitles: {},
+    historyTab: 'timeline', // 'timeline' | 'compare' | 'matrix'
+    compareLeft: 'ed-2006',
+    compareRight: 'ed-2026-10',
+    showDualPdf: false
   };
 
   let searchUI = null;
@@ -301,6 +305,7 @@
       { label: 'Конференція ФРІ', href: '#/codex/title-3/art-3-1', badge: 'Розд. 3' },
       { label: 'Місцеві осередки', href: '#/codex/title-5/art-5-1', badge: 'Розд. 5' },
       { label: 'Практика та приписи Контрольно-ревізійної комісії', href: '#/krk', badge: 'Приписи' },
+      { label: 'Історія Статуту (2006–2026)', href: '#/history', badge: '14 ред.' },
       { label: 'Глосарій термінів', href: '#/glossary', badge: 'Словник' }
     ]);
   }
@@ -687,6 +692,208 @@
     ]);
   }
 
+  function renderHistoryPage() {
+    setActiveModeTab('history');
+    renderCodexSidebar(null, null);
+
+    const H = window.FRI_STATUT_HISTORY;
+    if (!H) return renderHome();
+
+    const main = document.getElementById('main-content');
+    const tabsHtml = (
+      '<div class="history-subtabs">' +
+        '<button type="button" class="filter-pill' + (state.historyTab === 'timeline' ? ' active' : '') + '" data-htab="timeline">Хронологія та сторітелінг (14 редакцій)</button>' +
+        '<button type="button" class="filter-pill' + (state.historyTab === 'compare' ? ' active' : '') + '" data-htab="compare">Порівняти дві редакції та PDF</button>' +
+        '<button type="button" class="filter-pill' + (state.historyTab === 'matrix' ? ' active' : '') + '" data-htab="matrix">Матриця еволюції інституцій</button>' +
+      '</div>'
+    );
+
+    let bodyHtml = '';
+    const tocItems = [];
+
+    if (state.historyTab === 'timeline') {
+      bodyHtml = H.eras.map(function (era) {
+        const eds = H.editions.filter(function (e) { return e.era === era.id; });
+        tocItems.push({ id: era.id, label: era.title });
+        return (
+          '<section class="era-section" id="' + era.id + '">' +
+            '<div class="era-header">' +
+              '<h2 class="era-title">' + esc(era.title) + '</h2>' +
+              '<p class="era-desc">' + esc(era.desc) + '</p>' +
+            '</div>' +
+            '<div class="timeline-list">' +
+              eds.map(function (ed) {
+                const badgeCls = ed.isCurrent ? 'source-badge--statut' : 'source-badge--subordinate';
+                return (
+                  '<article class="edition-card' + (ed.isCurrent ? ' edition-card--current' : '') + '" id="' + ed.id + '">' +
+                    '<div class="edition-top">' +
+                      '<span class="source-badge ' + badgeCls + '">' + esc(ed.year) + ' · ' + esc(ed.dateLabel) + '</span>' +
+                      '<span class="edition-meta">' + esc(ed.city) + ' · ' + ed.pages + ' стор. · ' + ed.sectionsCount + ' розд.</span>' +
+                    '</div>' +
+                    '<h3 class="edition-headline">' + esc(ed.headline) + '</h3>' +
+                    '<p class="edition-story">' + esc(ed.story) + '</p>' +
+                    '<ul class="edition-changes">' +
+                      ed.keyChanges.map(function (ch) { return '<li>' + esc(ch) + '</li>'; }).join('') +
+                    '</ul>' +
+                    '<div class="edition-tags">' +
+                      ed.tags.map(function (tg) { return '<span class="edition-tag">' + esc(tg) + '</span>'; }).join('') +
+                    '</div>' +
+                    '<div class="edition-meta" style="margin-bottom:10px">' +
+                      '<strong>' + esc(ed.conference) + '</strong>' +
+                      (ed.signatories ? ' · Підписанти: ' + esc(ed.signatories) : '') +
+                    '</div>' +
+                    '<div class="edition-actions">' +
+                      '<a class="btn-outline" href="' + esc(ed.pdfFile) + '" target="_blank" rel="noopener">Відкрити PDF ↗</a>' +
+                      '<a class="btn-outline" href="' + esc(ed.pdfFile) + '" download>Завантажити PDF ↓</a>' +
+                      '<button type="button" class="btn-outline" data-compare-with="' + ed.id + '">Порівняти з чинним 2026</button>' +
+                    '</div>' +
+                  '</article>'
+                );
+              }).join('') +
+            '</div>' +
+          '</section>'
+        );
+      }).join('');
+    } else if (state.historyTab === 'compare') {
+      const leftEd = H.editions.find(function (e) { return e.id === state.compareLeft; }) || H.editions[0];
+      const rightEd = H.editions.find(function (e) { return e.id === state.compareRight; }) || H.editions[H.editions.length - 1];
+
+      const optionsHtml = function (selectedId) {
+        return H.editions.map(function (e) {
+          return '<option value="' + e.id + '"' + (e.id === selectedId ? ' selected' : '') + '>' + esc(e.year + ' — ' + e.dateLabel + ' (' + e.city + ')') + '</option>';
+        }).join('');
+      };
+
+      bodyHtml = (
+        '<div class="compare-controls">' +
+          '<div class="compare-presets">' +
+            H.presets.map(function (pr) {
+              const active = pr.left === leftEd.id && pr.right === rightEd.id;
+              return '<button type="button" class="filter-pill' + (active ? ' active' : '') + '" data-preset-l="' + pr.left + '" data-preset-r="' + pr.right + '">' + esc(pr.label) + '</button>';
+            }).join('') +
+          '</div>' +
+          '<div class="compare-selects">' +
+            '<div class="compare-select-box">' +
+              '<label for="cmp-left">Редакція А (старіша / базова)</label>' +
+              '<select id="cmp-left">' + optionsHtml(leftEd.id) + '</select>' +
+            '</div>' +
+            '<div class="compare-select-box">' +
+              '<label for="cmp-right">Редакція Б (новіша / для порівняння)</label>' +
+              '<select id="cmp-right">' + optionsHtml(rightEd.id) + '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">' +
+            '<button type="button" class="btn-outline" id="toggle-dual-pdf">' + (state.showDualPdf ? 'Сховати вбудовані PDF' : 'Відкрити обидва PDF поруч у вікні') + '</button>' +
+            '<a class="btn-outline" href="' + esc(leftEd.pdfFile) + '" target="_blank" rel="noopener">PDF А (' + esc(leftEd.year) + ') ↗</a>' +
+            '<a class="btn-outline" href="' + esc(rightEd.pdfFile) + '" target="_blank" rel="noopener">PDF Б (' + esc(rightEd.year) + ') ↗</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="compare-table-wrap">' +
+          '<table class="compare-table">' +
+            '<thead><tr>' +
+              '<th style="width:22%">Параметр</th>' +
+              '<th style="width:39%">' + esc(leftEd.year + ' (' + leftEd.dateLabel + ')') + '<br><span style="font-weight:400;font-size:12px">' + leftEd.pages + ' стор. · ' + leftEd.sectionsCount + ' розд. · ' + esc(leftEd.city) + '</span></th>' +
+              '<th style="width:39%">' + esc(rightEd.year + ' (' + rightEd.dateLabel + ')') + '<br><span style="font-weight:400;font-size:12px">' + rightEd.pages + ' стор. · ' + rightEd.sectionsCount + ' розд. · ' + esc(rightEd.city) + '</span></th>' +
+            '</tr></thead>' +
+            '<tbody>' +
+              H.compareFields.map(function (f) {
+                const vL = leftEd.snapshot[f.key] || '—';
+                const vR = rightEd.snapshot[f.key] || '—';
+                const changed = vL !== vR;
+                return (
+                  '<tr class="' + (changed ? 'compare-row-changed' : '') + '">' +
+                    '<td><strong>' + esc(f.label) + '</strong>' + (changed ? '<br><span class="compare-diff-badge">Змінено</span>' : '') + '</td>' +
+                    '<td>' + esc(vL) + '</td>' +
+                    '<td>' + esc(vR) + '</td>' +
+                  '</tr>'
+                );
+              }).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+        (state.showDualPdf
+          ? '<div class="dual-pdf-grid">' +
+              '<div class="pdf-pane"><div class="pdf-pane-head"><span>' + esc(leftEd.year + ' · ' + leftEd.dateLabel) + '</span><a href="' + esc(leftEd.pdfFile) + '" target="_blank" rel="noopener">Нова вкладка ↗</a></div><iframe src="' + esc(leftEd.pdfFile) + '" title="PDF А"></iframe></div>' +
+              '<div class="pdf-pane"><div class="pdf-pane-head"><span>' + esc(rightEd.year + ' · ' + rightEd.dateLabel) + '</span><a href="' + esc(rightEd.pdfFile) + '" target="_blank" rel="noopener">Нова вкладка ↗</a></div><iframe src="' + esc(rightEd.pdfFile) + '" title="PDF Б"></iframe></div>' +
+            '</div>'
+          : '')
+      );
+    } else {
+      const milestones = ['ed-2006', 'ed-2015-03', 'ed-2017-10', 'ed-2019-03', 'ed-2022-09', 'ed-2025-01', 'ed-2026-10']
+        .map(function (id) { return H.editions.find(function (e) { return e.id === id; }); })
+        .filter(Boolean);
+
+      bodyHtml = (
+        '<p class="article-summary" style="margin-bottom:14px">Ключові 7 віх еволюції інституцій ФРІ за 20 років (горизонтальна прокрутка на вузьких екранах).</p>' +
+        '<div class="compare-table-wrap">' +
+          '<table class="compare-table">' +
+            '<thead><tr><th>Інституція / параметр</th>' +
+              milestones.map(function (m) {
+                return '<th>' + esc(m.year) + '<br><a href="' + esc(m.pdfFile) + '" target="_blank" rel="noopener" style="font-size:11px">PDF ↗</a></th>';
+              }).join('') +
+            '</tr></thead>' +
+            '<tbody>' +
+              H.compareFields.map(function (f) {
+                return '<tr><td><strong>' + esc(f.label) + '</strong></td>' +
+                  milestones.map(function (m) { return '<td>' + esc(m.snapshot[f.key] || '—') + '</td>'; }).join('') +
+                '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>'
+      );
+    }
+
+    main.innerHTML = (
+      '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span><span>Історія Статуту</span></nav>' +
+      '<header class="article-header">' +
+        '<div class="article-eyebrow">20 років конституційної еволюції · 2006–2026</div>' +
+        '<h1 class="article-title">Історія Статуту ФРІ</h1>' +
+        '<p class="article-summary">Як ФРІ пройшла шлях від 9-розділового Статуту 2006 року з колективним членством до сучасної демократичної архітектури з Сенатом, Наглядовою радою, КЕП і місцевими осередками. Усі 14 редакцій доступні для порівняння та роботи з оригінальними PDF.</p>' +
+      '</header>' +
+      tabsHtml +
+      bodyHtml
+    );
+
+    main.querySelectorAll('[data-htab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.historyTab = btn.getAttribute('data-htab');
+        renderHistoryPage();
+      });
+    });
+
+    main.querySelectorAll('[data-compare-with]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.compareLeft = btn.getAttribute('data-compare-with');
+        state.compareRight = 'ed-2026-10';
+        state.historyTab = 'compare';
+        renderHistoryPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    main.querySelectorAll('[data-preset-l]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.compareLeft = btn.getAttribute('data-preset-l');
+        state.compareRight = btn.getAttribute('data-preset-r');
+        renderHistoryPage();
+      });
+    });
+
+    const selL = document.getElementById('cmp-left');
+    const selR = document.getElementById('cmp-right');
+    if (selL) selL.addEventListener('change', function () { state.compareLeft = selL.value; renderHistoryPage(); });
+    if (selR) selR.addEventListener('change', function () { state.compareRight = selR.value; renderHistoryPage(); });
+
+    const dualBtn = document.getElementById('toggle-dual-pdf');
+    if (dualBtn) dualBtn.addEventListener('click', function () { state.showDualPdf = !state.showDualPdf; renderHistoryPage(); });
+
+    renderRightToc(tocItems, [
+      { label: 'Чинний Статут (жовтень 2026)', href: '#/acts/statut' },
+      { label: 'Єдиний Кодекс (рекодифікація)', href: 'recodified/' }
+    ]);
+  }
+
   function renderGlossary() {
     setActiveModeTab('glossary');
     renderCodexSidebar(null, null);
@@ -808,6 +1015,8 @@
       else renderActsList();
     } else if (segs[0] === 'krk') {
       renderKrkPage();
+    } else if (segs[0] === 'history') {
+      renderHistoryPage();
     } else if (segs[0] === 'glossary') {
       renderGlossary();
     } else {
