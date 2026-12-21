@@ -58,7 +58,7 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Розміри */
-  --header-h: 54px;
+  --header-h: 0px;
   --sidebar-w: 312px;
   --portal-max: 1280px;
   --toc-w: 248px;
@@ -284,12 +284,16 @@ a:hover {
   text-decoration: none;
 }
 
-/* Sticky Lower Dark Navigation Bar */
+/* Mobile-only Sticky Dark Navigation Bar (hidden on desktop) */
+.header-navbar.mobile-only-bar {
+  display: none;
+}
+
 .header-navbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  min-height: var(--header-h);
+  min-height: 48px;
   background: var(--fri-blackberry);
   border-bottom: 1px solid rgba(209, 188, 220, 0.2);
   box-shadow: 0 3px 12px rgba(41, 13, 70, 0.16);
@@ -434,9 +438,59 @@ a:hover {
 }
 
 .sidebar-search-wrap {
+  margin-bottom: 10px;
+}
+
+.sidebar-quick-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin-bottom: 12px;
   padding-bottom: 12px;
   border-bottom: 1px solid #dfd3ee;
+}
+
+.sidebar-quick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #d9cbe9;
+  border-bottom: 1px solid #d9cbe9;
+  background: #ffffff;
+  color: var(--fri-blueberry);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: normal;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+.sidebar-quick-btn:hover {
+  background: var(--bg-tint);
+  border-color: var(--fri-purple);
+  color: var(--fri-purple);
+  text-decoration: none;
+}
+.sidebar-quick-btn.active {
+  background: var(--fri-purple);
+  border-color: var(--fri-purple);
+  color: #ffffff;
+}
+.sidebar-quick-count {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(82, 37, 131, 0.12);
+  color: var(--fri-purple);
+}
+.sidebar-quick-btn.active .sidebar-quick-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 .sidebar-search-btn {
   width: 100%;
@@ -1730,9 +1784,6 @@ a:hover {
   .header-banner-inner {
     padding: 20px 24px;
   }
-  .header-utilities {
-    display: none;
-  }
   .app-shell {
     grid-template-columns: minmax(0, 1fr) 280px;
   }
@@ -1778,6 +1829,12 @@ a:hover {
   }
   .brand-kicker {
     font-size: 10px;
+  }
+  .header-utilities {
+    display: none;
+  }
+  .header-navbar.mobile-only-bar {
+    display: block;
   }
   .header-navbar-inner {
     padding: 0 12px;

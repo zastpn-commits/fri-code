@@ -46,33 +46,25 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Книжка для друку / PDF</span>
             </a>
+            <a href="../#/history" class="header-util-link">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>Історія Статуту (2006–2026) ↗</span>
+            </a>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- Sticky Dark Navigation Bar -->
-    <nav class="header-navbar" aria-label="Навігація">
+    <!-- Mobile-Only Compact Top Bar (hidden on desktop) -->
+    <nav class="header-navbar mobile-only-bar" aria-label="Мобільна навігація">
       <div class="header-navbar-inner">
-        <button id="mobile-menu-btn" class="icon-btn nav-icon-btn mobile-only" aria-label="Відкрити навігацію" aria-expanded="false">
+        <button id="mobile-menu-btn" class="icon-btn nav-icon-btn" aria-label="Відкрити навігацію" aria-expanded="false">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-
-        <div class="mode-nav">
-          <a href="#/" class="mode-tab" data-mode="books">9 Книг (65 ст.)</a>
-          <a href="#/collisions" class="mode-tab" data-mode="collisions">Реєстр колізій <span class="tab-count" id="collisions-count">0</span></a>
-          <a href="book.html" class="mode-tab" title="Відкрити книжкове видання для збереження у PDF">Книжка PDF ↓</a>
-          <a href="../#/history" class="mode-tab">Історія Статуту ↗</a>
-          <a href="../" class="mode-tab">Чинна база ↗</a>
-        </div>
-
-        <span class="mobile-nav-brand mobile-only">Єдиний Кодекс ФРІ</span>
-
-        <div class="header-navbar-right">
-          <button id="mobile-search-trigger" class="icon-btn nav-icon-btn" type="button" aria-label="Пошук по рекодифікованому Кодексу" title="Пошук по 65 статтях (/)">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          </button>
-        </div>
+        <span class="mobile-nav-brand">Навігація по Книгах</span>
+        <button id="mobile-search-trigger" class="icon-btn nav-icon-btn" type="button" aria-label="Пошук по рекодифікованому Кодексу" title="Пошук по 65 статтях (/)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
       </div>
     </nav>
 
@@ -90,9 +82,14 @@
               <kbd class="search-kbd">/</kbd>
             </button>
           </div>
+          <nav class="sidebar-quick-links" aria-label="Реєстр">
+            <a href="#/collisions" class="sidebar-quick-btn mode-tab" data-mode="collisions">
+              <span>Реєстр колізій</span>
+              <span class="sidebar-quick-count" id="collisions-count">0</span>
+            </a>
+          </nav>
           <div class="sidebar-mobile-modes mobile-only">
             <a href="#/" class="mode-tab" data-mode="books">9 Книг</a>
-            <a href="#/collisions" class="mode-tab" data-mode="collisions">Колізії</a>
             <a href="book.html" class="mode-tab">Книжка PDF ↓</a>
             <a href="../#/history" class="mode-tab">Історія ↗</a>
             <a href="../" class="mode-tab">Чинна база ↗</a>
