@@ -167,7 +167,7 @@
         '</div>' +
         '<p class="krk-note-body">' + esc(note.narrative) + '</p>' +
         '<div class="krk-note-links">' +
-          '<span>КРК від ' + esc(note.date) + '</span>' +
+          '<span>Контрольно-ревізійна комісія від ' + esc(note.date) + '</span>' +
           '<a href="' + esc(note.decisionUrl) + '" target="_blank" rel="noopener">Рішення ' + esc(note.decisionNum) + ' ↗</a>' +
           '<a href="' + esc(note.protocolUrl) + '" target="_blank" rel="noopener">Протокол ' + esc(note.protocolNum) + ' ↗</a>' +
         '</div>' +
@@ -252,7 +252,7 @@
       '<section class="hero-banner">' +
         '<div class="hero-eyebrow">Офіційна внутрішня нормативна база · ' + esc(window.FRI_CODEX.meta.updated) + '</div>' +
         '<h1 class="hero-title">Кодекс ФРІ</h1>' +
-        '<p class="hero-desc">' + esc(window.FRI_CODEX.meta.subtitle) + '. Усі норми Статуту та підзаконних актів зведені поруч за змістовними блоками — зі збереженням 100% дослівного тексту та правозастосовних приміток КРК.</p>' +
+        '<p class="hero-desc">' + esc(window.FRI_CODEX.meta.subtitle) + '. Усі норми Статуту та підзаконних актів зведені поруч за змістовними блоками — зі збереженням 100% дослівного тексту та правозастосовних приміток Контрольно-ревізійної комісії.</p>' +
         '<div class="hero-actions">' +
           '<a href="#/codex/title-1/art-1-1" class="btn-primary">Почати з Розділу 1</a>' +
           '<a href="#/acts/statut" class="btn-secondary">Читати повний Статут ФРІ</a>' +
@@ -263,7 +263,7 @@
           '<span><strong>' + articlesCount + '</strong> консолідованих статей</span>' +
           '<span><strong>' + actsCount + '</strong> першоджерел (PDF)</span>' +
           '<span><strong>' + cov.coveredClauses + '/' + cov.totalClauses + '</strong> норм (' + covPct + '%)</span>' +
-          '<span><strong>' + krkCount + '</strong> приміток КРК</span>' +
+          '<span><strong>' + krkCount + '</strong> приміток Контрольно-ревізійної комісії</span>' +
         '</div>' +
       '</section>' +
 
@@ -300,7 +300,7 @@
       { label: 'Членські внески', href: '#/codex/title-2/art-2-3', badge: 'Розд. 2' },
       { label: 'Конференція ФРІ', href: '#/codex/title-3/art-3-1', badge: 'Розд. 3' },
       { label: 'Місцеві осередки', href: '#/codex/title-5/art-5-1', badge: 'Розд. 5' },
-      { label: 'Практика та приписи КРК', href: '#/krk', badge: 'КРК' },
+      { label: 'Практика та приписи Контрольно-ревізійної комісії', href: '#/krk', badge: 'Приписи' },
       { label: 'Глосарій термінів', href: '#/glossary', badge: 'Словник' }
     ]);
   }
@@ -454,7 +454,7 @@
         '</div>' +
         '<label class="krk-toggle-label">' +
           '<input type="checkbox" id="krk-toggle"' + (state.showKrk ? ' checked' : '') + '>' +
-          'Показувати примітки КРК' +
+          'Показувати примітки Контрольно-ревізійної комісії' +
         '</label>' +
       '</div>'
     );
@@ -637,10 +637,10 @@
 
     const main = document.getElementById('main-content');
     main.innerHTML = (
-      '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span><span>Практика КРК</span></nav>' +
+      '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span><span>Практика Контрольно-ревізійної комісії</span></nav>' +
       '<header class="article-header">' +
         '<div class="article-eyebrow">Правозастосовна практика (US Code Annotated)</div>' +
-        '<h1 class="article-title">Приписи та практика КРК</h1>' +
+        '<h1 class="article-title">Приписи та практика Контрольно-ревізійної комісії</h1>' +
         '<p class="article-summary">Системні безстрокові приписи Контрольно-ревізійної комісії ФРІ, які конкретизують застосування норм Статуту й положень. Ці примітки також відображаються безпосередньо під відповідними пунктами Кодексу.</p>' +
       '</header>' +
       '<h2 class="section-heading">Чинні безстрокові приписи (' + activeNotes.length + ')</h2>' +
@@ -650,7 +650,7 @@
     );
 
     renderRightToc([], [
-      { label: 'Реєстр приписів КРК (Google Sheets)', href: 'https://docs.google.com/spreadsheets/d/1L1DXQMlmBlmPcGtzrluhHmrKllIBP7mfbJRI9G0WIzc/edit?usp=sharing', external: true }
+      { label: 'Реєстр приписів Контрольно-ревізійної комісії (Google Sheets)', href: 'https://docs.google.com/spreadsheets/d/1L1DXQMlmBlmPcGtzrluhHmrKllIBP7mfbJRI9G0WIzc/edit?usp=sharing', external: true }
     ]);
   }
 
