@@ -2452,6 +2452,58 @@ a:hover {
   box-shadow: 0 8px 22px rgba(41, 13, 70, 0.08);
 }
 
+/* ---------- Site Footer ---------- */
+.site-footer {
+  border-top: 2px solid var(--fri-purple);
+  background: var(--bg-subtle);
+  padding: 18px 36px;
+}
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.site-footer-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+.site-footer-sep {
+  color: var(--border-med);
+}
+.site-footer-link {
+  font-weight: 700;
+  color: var(--fri-purple);
+}
+.site-footer-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  background: var(--fri-purple);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.site-footer-cta:hover {
+  background: var(--fri-blackberry);
+  color: #ffffff;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+@media (max-width: 880px) {
+  .site-footer {
+    padding: 16px;
+  }
+}
+
 /* ---------- Crisp Square Geometry (Zero Border Radius Everywhere) ---------- */
 *, *::before, *::after {
   border-radius: 0 !important;
@@ -2459,7 +2511,7 @@ a:hover {
 
 /* ---------- Print Styles ---------- */
 @media print {
-  .site-header, .header-navbar, .sidebar, .toc-panel, .article-toolbar, .clause-actions, .pager-nav, .modal-overlay, .toast {
+  .site-header, .header-navbar, .site-footer, .sidebar, .toc-panel, .article-toolbar, .clause-actions, .pager-nav, .modal-overlay, .toast {
     display: none !important;
   }
   body {
