@@ -270,30 +270,52 @@
       margin-right: 4px;
     }
     .art-part {
-      margin: 0 0 9px;
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      column-gap: 6px;
+      align-items: baseline;
+      margin: 0 0 10px;
+    }
+    .part-num {
+      font-weight: 700;
+      color: var(--fri-purple);
+      text-align: right;
+      user-select: none;
+    }
+    .part-body {
+      min-width: 0;
       text-align: justify;
       hyphens: auto;
     }
     .b-para { display: block; }
-    .b-para + .b-para { margin-top: 5px; }
-    .b-list { display: block; margin-top: 4px; padding-left: 14px; }
-    .b-list-item { display: block; margin-bottom: 3px; text-align: left; }
-    .b-list-num { font-weight: 700; color: var(--fri-pasque); margin-right: 4px; }
-    .part-num {
+    .b-para + .b-para { margin-top: 6px; }
+    .b-list { display: block; margin: 5px 0 4px; padding-left: 4px; }
+    .b-list-item {
+      display: block;
+      margin-bottom: 3px;
+      padding-left: 18px;
+      text-indent: -18px;
+      text-align: left;
+    }
+    .b-list-num {
+      display: inline-block;
+      min-width: 14px;
       font-weight: 700;
-      color: var(--fri-purple);
+      color: var(--fri-pasque);
       margin-right: 4px;
+      text-indent: 0;
     }
     .part-tag {
       display: inline-block;
-      margin-left: 5px;
+      margin-left: 6px;
       padding: 0 6px;
       border-radius: 4px;
       background: #efe6f6;
       color: var(--fri-blueberry);
       font-size: 10.5px;
       font-weight: 700;
-      vertical-align: middle;
+      vertical-align: baseline;
+      white-space: nowrap;
     }
 
     .book-collision {
@@ -327,7 +349,8 @@
 
     /* Приховування опціональних блоків */
     body.hide-collisions .book-collision { display: none; }
-    body.hide-sources .book-sources { display: none; }
+    body.hide-sources .book-sources,
+    body.hide-sources .part-tag { display: none; }
     body.hide-appendix .appendix-section { display: none; }
 
     @page {
@@ -381,7 +404,7 @@
         <a href="index.html" class="toolbar-back">← До інтерактивної версії</a>
         <div class="toolbar-checks">
           <label><input type="checkbox" id="opt-collisions" checked> Примітки про колізії</label>
-          <label><input type="checkbox" id="opt-sources" checked> Джерела норм</label>
+          <label><input type="checkbox" id="opt-sources" checked> Джерела та посилання на приписи</label>
           <label><input type="checkbox" id="opt-appendix" checked> Реєстр колізій у кінці</label>
         </div>
       </div>
@@ -404,13 +427,14 @@
           .replace(/"/g, '&quot;');
       }
 
-      function formatText(s) {
+      function formatText(s, tagHtml) {
         const html = esc(s).replace(/#[0-9a-fA-F]{6}\b/g, function (hex) {
           return '<span class="hex-dot" style="background:' + hex + '"></span><strong>' + hex + '</strong>';
         });
         const rawParas = html.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
         const out = [];
-        rawParas.forEach(function (para) {
+        rawParas.forEach(function (para, pIdx) {
+          const suffix = (pIdx === rawParas.length - 1 && tagHtml) ? tagHtml : '';
           if (/(?:^|[\s:])(?:\(\d+\)|\d+\))\s+/.test(para) && /(?:[\s;:])(?:\(2\)|2\))\s+/.test(para)) {
             const parts = para.split(/(?=(?:^|[\s;:])(?:\(\d+\)|\d+\))\s+)/);
             const lead = parts[0].trim();
@@ -418,10 +442,11 @@
             if (items.length >= 2) {
               if (lead && !/^(?:\(\d+\)|\d+\))/.test(lead)) out.push('<span class="b-para">' + lead + '</span>');
               else if (lead) items.unshift(lead);
-              out.push('<span class="b-list">' + items.map(function (it) {
+              out.push('<span class="b-list">' + items.map(function (it, idx) {
+                const endTag = idx === items.length - 1 ? suffix : '';
                 const m = it.match(/^(\(\d+\)|\d+\))\s+([\s\S]+)$/);
-                if (m) return '<span class="b-list-item"><span class="b-list-num">' + m[1] + '</span>' + m[2] + '</span>';
-                return '<span class="b-list-item">' + it + '</span>';
+                if (m) return '<span class="b-list-item"><span class="b-list-num">' + m[1] + '</span>' + m[2] + endTag + '</span>';
+                return '<span class="b-list-item">' + it + endTag + '</span>';
               }).join('') + '</span>');
               return;
             }
@@ -434,12 +459,13 @@
             if (semiItems.length >= 3 && lead.length < 260) {
               out.push('<span class="b-para">' + lead + '</span>');
               out.push('<span class="b-list">' + semiItems.map(function (it, idx) {
-                return '<span class="b-list-item"><span class="b-list-num">•</span>' + it + (idx < semiItems.length - 1 ? ';' : '') + '</span>';
+                const endTag = idx === semiItems.length - 1 ? suffix : '';
+                return '<span class="b-list-item"><span class="b-list-num">•</span>' + it + (idx < semiItems.length - 1 ? ';' : '') + endTag + '</span>';
               }).join('') + '</span>');
               return;
             }
           }
-          out.push('<span class="b-para">' + para + '</span>');
+          out.push('<span class="b-para">' + para + suffix + '</span>');
         });
         return out.join('');
       }
@@ -501,12 +527,12 @@
             '</div>' +
             b.articles.map(function (a) {
               const partsHtml = a.parts.map(function (p) {
+                const tagHtml = p.tag ? ' <span class="part-tag">' + esc(p.tag) + '</span>' : '';
                 return (
-                  '<p class="art-part">' +
+                  '<div class="art-part">' +
                     '<span class="part-num">' + esc(p.num) + '.</span>' +
-                    formatText(p.text) +
-                    (p.tag ? '<span class="part-tag">' + esc(p.tag) + '</span>' : '') +
-                  '</p>'
+                    '<div class="part-body">' + formatText(p.text, tagHtml) + '</div>' +
+                  '</div>'
                 );
               }).join('');
 
