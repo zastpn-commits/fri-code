@@ -165,15 +165,11 @@
       const citePrefix = 'Звід ФРІ (проєкт), Книга ' + book.roman + ', Ст. ' + art.num + ', ч. ' + p.num;
       return (
         '<div class="clause-row clause-level-1" id="art-' + art.num + '-p-' + p.num + '">' +
-          '<button type="button" class="clause-num-btn" data-copy-link="' + esc(pHash) + '" title="Копіювати посилання">' + esc(p.num) + '.</button>' +
+          '<button type="button" class="clause-num-btn" data-copy-cite="' + esc(citePrefix) + '" data-cite-text="' + esc(p.text) + '" data-cite-hash="' + esc(pHash) + '" title="Клікніть, щоб скопіювати цитату">' + esc(p.num) + '.</button>' +
           '<div class="clause-text-wrap">' +
             '<p class="clause-text">' +
               formatText(p.text) +
               (p.tag ? '<span class="recod-part-tag">' + esc(p.tag) + '</span>' : '') +
-              '<span class="clause-actions">' +
-                '<button type="button" class="clause-action-btn" data-copy-link="' + esc(pHash) + '">Посилання</button>' +
-                '<button type="button" class="clause-action-btn" data-copy-cite="' + esc(citePrefix) + '" data-cite-text="' + esc(p.text) + '" data-cite-hash="' + esc(pHash) + '">Цитата</button>' +
-              '</span>' +
             '</p>' +
           '</div>' +
         '</div>'
@@ -203,11 +199,6 @@
   }
 
   function wireCopy(container) {
-    container.querySelectorAll('[data-copy-link]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        copyText(window.location.href.split('#')[0] + btn.getAttribute('data-copy-link'), 'Посилання скопійовано');
-      });
-    });
     container.querySelectorAll('[data-copy-cite]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const url = window.location.href.split('#')[0] + btn.getAttribute('data-cite-hash');

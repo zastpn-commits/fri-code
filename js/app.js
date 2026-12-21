@@ -250,14 +250,10 @@
 
     return (
       '<div class="clause-row clause-level-' + level + '" id="' + domId + '" data-act="' + esc(act.id) + '" data-clause="' + esc(clause.id) + '">' +
-        '<button type="button" class="clause-num-btn" data-copy-link="' + esc(permHash) + '" title="Клікніть, щоб скопіювати пряме посилання на пункт">' + esc(displayNum) + '</button>' +
+        '<button type="button" class="clause-num-btn" data-copy-cite="' + esc(citePrefix) + '" data-cite-text="' + esc(clause.text) + '" data-cite-hash="' + esc(permHash) + '" title="Клікніть, щоб скопіювати цитату пункту">' + esc(displayNum) + '</button>' +
         '<div class="clause-text-wrap">' +
           '<p class="clause-text">' +
             linkify(clause.text, baseHash) +
-            '<span class="clause-actions">' +
-              '<button type="button" class="clause-action-btn" data-copy-link="' + esc(permHash) + '">Посилання</button>' +
-              '<button type="button" class="clause-action-btn" data-copy-cite="' + esc(citePrefix) + '" data-cite-text="' + esc(clause.text) + '" data-cite-hash="' + esc(permHash) + '">Цитата</button>' +
-            '</span>' +
           '</p>' +
           footnotesHtml +
           colHtml +
@@ -268,14 +264,6 @@
   }
 
   function wireClauseButtons(container) {
-    container.querySelectorAll('[data-copy-link]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const hash = btn.getAttribute('data-copy-link');
-        const fullUrl = window.location.href.split('#')[0] + hash;
-        copyText(fullUrl, 'Пряме посилання на пункт скопійовано');
-      });
-    });
-
     container.querySelectorAll('[data-copy-cite]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const prefix = btn.getAttribute('data-copy-cite');
@@ -283,7 +271,7 @@
         const hash = btn.getAttribute('data-cite-hash');
         const fullUrl = window.location.href.split('#')[0] + hash;
         const formatted = prefix + ': «' + text + '»\n' + fullUrl;
-        copyText(formatted, 'Цитату з посиланням скопійовано');
+        copyText(formatted, 'Цитату скопійовано');
       });
     });
   }
