@@ -305,6 +305,33 @@
     ]);
   }
 
+  function renderOverviewCard(ov, scopeLabel) {
+    if (!ov) return '';
+    const linksHtml = (ov.links && ov.links.length)
+      ? '<div class="overview-links">' +
+          '<span class="overview-links-label">Пов’язані норми:</span>' +
+          ov.links.map(function (l) {
+            return '<a class="overview-chip" href="' + esc(l.href) + '">' + esc(l.label) + ' →</a>';
+          }).join('') +
+        '</div>'
+      : '';
+    return (
+      '<section class="overview-card" aria-label="Огляд ' + esc(scopeLabel) + '">' +
+        '<div class="overview-grid">' +
+          '<div>' +
+            '<div class="overview-row-label">У чому сенс і що регулює</div>' +
+            '<p class="overview-row-text">' + esc(ov.purpose) + '</p>' +
+          '</div>' +
+          '<div>' +
+            '<div class="overview-row-label">Взаємодія з іншими розділами та функціями</div>' +
+            '<p class="overview-row-text">' + esc(ov.interaction) + '</p>' +
+          '</div>' +
+        '</div>' +
+        linksHtml +
+      '</section>'
+    );
+  }
+
   function renderTitleOverview(titleId) {
     const title = window.FRI_CODEX.titles.find(function (t) { return t.id === titleId; });
     if (!title) return renderHome();
@@ -317,6 +344,8 @@
       ? '<div class="editorial-note"><div class="editorial-note-title">ℹ ' + esc(window.FRI_CODEX.meta.terminologyNote.title) + '</div><div>' + esc(window.FRI_CODEX.meta.terminologyNote.text) + '</div></div>'
       : '';
 
+    const ov = window.FRI_OVERVIEWS && window.FRI_OVERVIEWS.titles && window.FRI_OVERVIEWS.titles[title.id];
+
     const main = document.getElementById('main-content');
     main.innerHTML = (
       '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span><span>Розділ ' + esc(title.num) + '</span></nav>' +
@@ -325,6 +354,7 @@
         '<h1 class="article-title">' + esc(title.title) + '</h1>' +
         '<p class="article-summary">' + esc(title.shortDesc) + '</p>' +
       '</header>' +
+      renderOverviewCard(ov, 'розділу') +
       noteHtml +
       '<div class="titles-grid">' +
         title.articles.map(function (a) {
@@ -459,6 +489,8 @@
       '</div>'
     );
 
+    const ov = window.FRI_OVERVIEWS && window.FRI_OVERVIEWS.articles && window.FRI_OVERVIEWS.articles[article.id];
+
     const main = document.getElementById('main-content');
     main.innerHTML = (
       '<nav class="breadcrumbs">' +
@@ -471,6 +503,7 @@
         '<h1 class="article-title">' + esc(article.title) + '</h1>' +
         '<p class="article-summary">' + esc(article.summary) + '</p>' +
       '</header>' +
+      renderOverviewCard(ov, 'глави') +
       noteHtml +
       toolbarHtml +
       blocksHtml +
