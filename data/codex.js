@@ -550,7 +550,13 @@ window.FRI_CODEX = {
           title: 'Конкурс на зовнішні проєкти',
           summary: 'Порядок конкурсного відбору для здійснення видатків на всеукраїнські зовнішні події та проєкти ФРІ.',
           blocks: [
-            { actId: 'konkurs-proektiv', sectionId: 's1' }
+            { actId: 'konkurs-proektiv', sectionId: 's1' },
+            { actId: 'konkurs-proektiv', sectionId: 's2' },
+            { actId: 'konkurs-proektiv', sectionId: 's3' },
+            { actId: 'konkurs-proektiv', sectionId: 's4' },
+            { actId: 'konkurs-proektiv', sectionId: 's5' },
+            { actId: 'konkurs-proektiv', sectionId: 's6' },
+            { actId: 'konkurs-proektiv', sectionId: 's7' }
           ]
         }
       ]
