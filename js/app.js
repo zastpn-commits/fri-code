@@ -13,7 +13,7 @@
     historyTab: 'timeline', // 'timeline' | 'compare' | 'matrix'
     compareLeft: 'ed-2006',
     compareRight: 'ed-2026-10',
-    showTextDiff: true,
+    showTextDiff: false,
     showDualPdf: false
   };
 
