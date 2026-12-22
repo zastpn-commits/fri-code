@@ -31,7 +31,7 @@ window.FRI_XREF = (function () {
   // Посилання на конкретні пункти Статуту (напр., "пункту 7.8.2 Статуту", "п. 6.10 Статуту")
   const STATUT_CLAUSE_RE = /(пункт(?:ом|у|і|ам|ами)?|п\.)\s+(\d+(?:\.\d+)+)\s+Статуту(?:\s+ФРІ)?/gi;
 
-  function linkify(rawText, currentHref) {
+  function linkify(rawText, currentHref, skipTerms) {
     let html = escapeHtml(rawText);
 
     // 1. Посилання на конкретний пункт Статуту
@@ -59,8 +59,10 @@ window.FRI_XREF = (function () {
       });
     });
 
-    // 4. Підстрочні пояснення ключових термінів ФРІ (перша згадка терміна в пункті)
-    html = annotateTerms(html);
+    // 4. Підстрочні пояснення ключових термінів ФРІ (крім самого Глосарію)
+    if (!skipTerms) {
+      html = annotateTerms(html);
+    }
 
     return formatBlocks(html);
   }

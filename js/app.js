@@ -253,7 +253,7 @@
         '<button type="button" class="clause-num-btn" data-copy-cite="' + esc(citePrefix) + '" data-cite-text="' + esc(clause.text) + '" data-cite-hash="' + esc(permHash) + '" title="Клікніть, щоб скопіювати цитату пункту">' + esc(displayNum) + '</button>' +
         '<div class="clause-text-wrap">' +
           '<p class="clause-text">' +
-            linkify(clause.text, baseHash) +
+            linkify(clause.text, baseHash, String(clause.id || '').indexOf('g.') === 0) +
           '</p>' +
           footnotesHtml +
           colHtml +
@@ -297,7 +297,6 @@
             '<a class="title-card" href="#/codex/' + t.id + '">' +
               '<div class="title-card-top">' +
                 '<span class="title-card-badge">Розділ ' + esc(t.num) + '</span>' +
-                '<span class="title-card-count">' + t.articles.length + ' ст.</span>' +
               '</div>' +
               '<h3 class="title-card-name">' + esc(t.title) + '</h3>' +
               '<p class="title-card-desc">' + esc(t.shortDesc) + '</p>' +
@@ -376,7 +375,6 @@
             '<a class="title-card" href="#/codex/' + title.id + '/' + a.id + '">' +
               '<div class="title-card-top">' +
                 '<span class="title-card-badge">' + esc(a.num) + '</span>' +
-                '<span class="title-card-count">' + uniqActs.length + ' джер.</span>' +
               '</div>' +
               '<h3 class="title-card-name">' + esc(a.title) + '</h3>' +
               '<p class="title-card-desc">' + esc(a.summary) + '</p>' +
