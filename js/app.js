@@ -13,6 +13,7 @@
     historyTab: 'timeline', // 'timeline' | 'compare' | 'matrix'
     compareLeft: 'ed-2006',
     compareRight: 'ed-2026-10',
+    showTextDiff: true,
     showDualPdf: false
   };
 
@@ -785,6 +786,7 @@
             '</div>' +
           '</div>' +
           '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">' +
+            '<button type="button" class="btn-outline" id="toggle-text-diff">' + (state.showTextDiff ? 'Сховати текстове порівняння' : 'Текстове порівняння (diff)') + '</button>' +
             '<button type="button" class="btn-outline" id="toggle-dual-pdf">' + (state.showDualPdf ? 'Сховати вбудовані PDF' : 'Відкрити обидва PDF поруч у вікні') + '</button>' +
             '<a class="btn-outline" href="' + esc(leftEd.pdfFile) + '" target="_blank" rel="noopener">PDF А (' + esc(leftEd.year) + ') ↗</a>' +
             '<a class="btn-outline" href="' + esc(rightEd.pdfFile) + '" target="_blank" rel="noopener">PDF Б (' + esc(rightEd.year) + ') ↗</a>' +
@@ -813,6 +815,9 @@
             '</tbody>' +
           '</table>' +
         '</div>' +
+        (state.showTextDiff
+          ? '<section class="diff-section"><h2 class="section-heading" style="margin-top:24px">Текстове порівняння редакцій (по пунктах і словах)</h2><div id="text-diff-root"></div></section>'
+          : '') +
         (state.showDualPdf
           ? '<div class="dual-pdf-grid">' +
               '<div class="pdf-pane"><div class="pdf-pane-head"><span>' + esc(leftEd.year + ' · ' + leftEd.dateLabel) + '</span><a href="' + esc(leftEd.pdfFile) + '" target="_blank" rel="noopener">Нова вкладка ↗</a></div><iframe src="' + esc(leftEd.pdfFile) + '" title="PDF А"></iframe></div>' +
@@ -887,8 +892,20 @@
     if (selL) selL.addEventListener('change', function () { state.compareLeft = selL.value; renderHistoryPage(); });
     if (selR) selR.addEventListener('change', function () { state.compareRight = selR.value; renderHistoryPage(); });
 
+    const diffBtn = document.getElementById('toggle-text-diff');
+    if (diffBtn) diffBtn.addEventListener('click', function () { state.showTextDiff = !state.showTextDiff; renderHistoryPage(); });
+
     const dualBtn = document.getElementById('toggle-dual-pdf');
     if (dualBtn) dualBtn.addEventListener('click', function () { state.showDualPdf = !state.showDualPdf; renderHistoryPage(); });
+
+    if (state.historyTab === 'compare' && state.showTextDiff && window.FRI_STATUT_DIFF) {
+      const diffRoot = document.getElementById('text-diff-root');
+      if (diffRoot) {
+        const leftEd = H.editions.find(function (e) { return e.id === state.compareLeft; }) || H.editions[0];
+        const rightEd = H.editions.find(function (e) { return e.id === state.compareRight; }) || H.editions[H.editions.length - 1];
+        window.FRI_STATUT_DIFF.renderDiff(diffRoot, leftEd, rightEd);
+      }
+    }
 
     renderRightToc(tocItems, [
       { label: 'Чинний Статут (жовтень 2026)', href: '#/acts/statut' },
