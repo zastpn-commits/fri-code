@@ -623,14 +623,11 @@
       '<header class="article-header">' +
         '<div style="margin-bottom:8px"><span class="source-badge ' + badgeCls + '">' + esc(act.typeLabel) + (act.edition ? ' · ' + esc(act.edition) : '') + '</span></div>' +
         '<h1 class="article-title">' + esc(act.title) + '</h1>' +
-        (act.officialTitle && act.officialTitle.toLowerCase() !== act.title.toLowerCase()
-          ? '<p style="font-size:13px;color:var(--text-muted);margin:0 0 8px">Офіційна назва в PDF: <em>' + esc(act.officialTitle) + '</em></p>'
-          : '') +
         '<p class="article-summary">' + esc(act.summary) + '</p>' +
       '</header>' +
       '<div class="act-meta-card">' +
         '<div class="act-meta-grid">' +
-          '<div><div class="act-meta-label">Затверджено</div><div class="act-meta-val">' + esc(act.approvedBy || 'Не зазначено в PDF') + '</div></div>' +
+          (act.approvedBy ? '<div><div class="act-meta-label">Затверджено</div><div class="act-meta-val">' + esc(act.approvedBy) + '</div></div>' : '') +
           (act.enactedBy ? '<div><div class="act-meta-label">Введено в дію</div><div class="act-meta-val">' + esc(act.enactedBy) + '</div></div>' : '') +
           (act.date ? '<div><div class="act-meta-label">Дата / Редакція</div><div class="act-meta-val">' + esc(act.date) + '</div></div>' : '') +
         '</div>' +
