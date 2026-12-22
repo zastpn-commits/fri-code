@@ -1415,6 +1415,13 @@ a:hover {
   opacity: 1;
   visibility: visible;
 }
+[data-clause^="g."] .term-tip {
+  border-bottom: none;
+  cursor: inherit;
+}
+[data-clause^="g."] .term-tip::after {
+  display: none !important;
+}
 
 .hex-chip {
   display: inline-flex;
