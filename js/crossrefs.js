@@ -59,11 +59,6 @@ window.FRI_XREF = (function () {
       });
     });
 
-    // 4. Підстрочні пояснення ключових термінів ФРІ (крім самого Глосарію)
-    if (!skipTerms) {
-      html = annotateTerms(html);
-    }
-
     return formatBlocks(html);
   }
 
