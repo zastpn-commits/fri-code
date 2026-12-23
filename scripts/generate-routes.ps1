@@ -31,7 +31,7 @@ $recodTpl = Get-Content -Path (Join-Path $root 'recodified\index.html') -Raw -En
 $generated = 0
 
 # 1. Static top-level Codex routes
-Write-RouteHtml $codexTpl 'acts\index.html' 'Першоджерела (21 акт) — Кодекс ФРІ' "Повний каталог усіх 21 внутрішніх нормативних актів ВМГО «ФРІ» з датами редакцій та PDF-оригіналами." 'https://zolotar.team/fri-code/acts'
+Write-RouteHtml $codexTpl 'acts\index.html' 'Положення і порядки (20 актів) — Кодекс ФРІ' "Повний каталог усіх 20 підзаконних положень, порядків, правил і концепцій ВМГО «ФРІ» з датами редакцій та PDF-оригіналами." 'https://zolotar.team/fri-code/acts'
 Write-RouteHtml $codexTpl 'krk\index.html' 'Практика Контрольно-ревізійної комісії — Кодекс ФРІ' "Чинні безстрокові приписи та ключові роз’яснення Контрольно-ревізійної комісії ВМГО «ФРІ»." 'https://zolotar.team/fri-code/krk'
 Write-RouteHtml $codexTpl 'history\index.html' 'Історія Статуту ФРІ (2006–2026) — Кодекс ФРІ' "Еволюція 14 редакцій Статуту ВМГО «ФРІ» за 20 років із PDF-архівом та розумним текстовим порівнянням (diff)." 'https://zolotar.team/fri-code/history'
 $generated += 3

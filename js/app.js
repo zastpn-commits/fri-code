@@ -267,11 +267,13 @@
 
   function renderActsSidebar(activeActId) {
     const container = document.getElementById('sidebar-content');
-    const acts = Object.values(window.FRI_ACTS || {}).sort(function (a, b) {
-      return (a.priority || 9) - (b.priority || 9) || a.shortTitle.localeCompare(b.shortTitle, 'uk');
-    });
+    const acts = Object.values(window.FRI_ACTS || {})
+      .filter(function (a) { return a.id !== 'statut'; })
+      .sort(function (a, b) {
+        return (a.priority || 9) - (b.priority || 9) || a.shortTitle.localeCompare(b.shortTitle, 'uk');
+      });
 
-    let html = '<div class="sidebar-section-label">Першоджерела (' + acts.length + ' актів)</div>';
+    let html = '<div class="sidebar-section-label">Положення і порядки (' + acts.length + ')</div>';
     html += acts.map(function (act) {
       const isActive = act.id === activeActId;
       return (
@@ -640,17 +642,19 @@
     setActiveModeTab('acts');
     renderActsSidebar(null);
 
-    const acts = Object.values(window.FRI_ACTS || {}).sort(function (a, b) {
-      return (a.priority || 9) - (b.priority || 9) || a.shortTitle.localeCompare(b.shortTitle, 'uk');
-    });
+    const acts = Object.values(window.FRI_ACTS || {})
+      .filter(function (a) { return a.id !== 'statut'; })
+      .sort(function (a, b) {
+        return (a.priority || 9) - (b.priority || 9) || a.shortTitle.localeCompare(b.shortTitle, 'uk');
+      });
 
     const main = document.getElementById('main-content');
     main.innerHTML = (
-      '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span><span>Першоджерела</span></nav>' +
+      '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span><span>Положення і порядки</span></nav>' +
       '<header class="article-header">' +
         '<div class="article-eyebrow">Повні офіційні тексти</div>' +
-        '<h1 class="article-title">Першоджерела (' + acts.length + ' актів)</h1>' +
-        '<p class="article-summary">Цілісні дослівні тексти всіх 20 документів ФРІ з метаданими затвердження та посиланнями на оригінальні PDF-файли.</p>' +
+        '<h1 class="article-title">Положення і порядки (' + acts.length + ')</h1>' +
+        '<p class="article-summary">Цілісні дослівні тексти всіх 20 підзаконних нормативних актів ВМГО «ФРІ» з метаданими затвердження та посиланнями на оригінальні PDF-файли.</p>' +
       '</header>' +
       '<div class="acts-grid">' +
         acts.map(function (act) {
@@ -677,11 +681,12 @@
     const act = (window.FRI_ACTS || {})[actId];
     if (!act) return renderActsList();
 
-    setActiveModeTab('acts');
-    renderActsSidebar(act.id);
+    const isStatut = act.id === 'statut';
+    setActiveModeTab(isStatut ? 'statut' : 'acts');
+    if (isStatut) renderCodexSidebar(null, null);
+    else renderActsSidebar(act.id);
 
     const baseHash = '#/acts/' + act.id;
-    const isStatut = act.id === 'statut';
     const badgeCls = isStatut ? 'source-badge--statut' : 'source-badge--subordinate';
     const blockCls = isStatut ? 'norm-block--statut' : 'norm-block--subordinate';
     const tocItems = [];
@@ -706,8 +711,11 @@
     }).join('');
 
     const main = document.getElementById('main-content');
+    const breadcrumbParent = isStatut
+      ? ''
+      : '<a href="#/acts">Положення і порядки</a><span class="breadcrumb-sep">/</span>';
     main.innerHTML = (
-      '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span><a href="#/acts">Першоджерела</a><span class="breadcrumb-sep">/</span><span>' + esc(act.shortTitle) + '</span></nav>' +
+      '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span>' + breadcrumbParent + '<span>' + esc(act.shortTitle) + '</span></nav>' +
       '<header class="article-header">' +
         '<div style="margin-bottom:8px"><span class="source-badge ' + badgeCls + '">' + esc(act.typeLabel) + (act.edition ? ' · ' + esc(act.edition) : '') + '</span></div>' +
         '<h1 class="article-title">' + esc(act.title) + '</h1>' +
