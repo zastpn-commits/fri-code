@@ -38,6 +38,27 @@
     });
   });
 
+  // Індекс знеособленої практики стягнень за ключем "<actId>:<clauseId>"
+  const sancByTarget = {};
+  (window.FRI_SANCTION_NOTES || []).forEach(function (note) {
+    (note.targets || []).forEach(function (t) {
+      if (!sancByTarget[t]) sancByTarget[t] = [];
+      sancByTarget[t].push(note);
+    });
+  });
+
+  function renderSanctionNoteCard(note) {
+    return (
+      '<aside class="sanction-note-card">' +
+        '<div class="sanction-note-head">' +
+          '<span class="sanction-note-badge">Практика стягнень</span>' +
+          '<span class="sanction-note-meta">' + esc(note.severity) + ' · ' + esc(note.freq) + '</span>' +
+        '</div>' +
+        '<div class="sanction-note-text">' + esc(note.text) + '</div>' +
+      '</aside>'
+    );
+  }
+
   function renderCollisionNoteCard(note) {
     return (
       '<aside class="collision-note-card">' +
@@ -242,6 +263,9 @@
     const colNotes = act.id !== 'statut' ? (colByTarget[act.id + ':' + clause.id] || []) : [];
     const colHtml = colNotes.length ? colNotes.map(renderCollisionNoteCard).join('') : '';
 
+    const sancNotes = state.showKrk ? (sancByTarget[act.id + ':' + clause.id] || []) : [];
+    const sancHtml = sancNotes.length ? sancNotes.map(renderSanctionNoteCard).join('') : '';
+
     const krkHtml = showKrkHere
       ? krkNotes.map(renderKrkNoteCard).join('')
       : '';
@@ -259,6 +283,7 @@
           footnotesHtml +
           colHtml +
           krkHtml +
+          sancHtml +
         '</div>' +
       '</div>'
     );

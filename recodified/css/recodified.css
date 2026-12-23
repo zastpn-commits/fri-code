@@ -254,6 +254,15 @@
 .organ-duties-group--approves { border-left-color: #1c7c63; }
 .organ-duties-group--reporting { border-left-color: #c27803; }
 .organ-duties-group--rules { border-left-color: #9e2a4b; }
+.organ-duties-group--pitfalls {
+  border-left-color: #b42336;
+  background: #fff6f7;
+  border-color: #f0c2c9;
+  border-left-width: 3.5px;
+}
+.organ-duties-group--pitfalls .organ-duties-group-title {
+  color: #8c1d2c;
+}
 
 .organ-duties-group-title {
   margin: 0 0 8px;
