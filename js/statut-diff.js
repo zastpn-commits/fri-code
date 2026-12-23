@@ -18,6 +18,12 @@ window.FRI_STATUT_DIFF = (function () {
       sec.clauses.forEach(function (c) {
         const prefix = (c.num && c.num !== '•') ? c.num + ' ' : '';
         lines.push((prefix + c.text).replace(/\s+/g, ' ').trim());
+        if (Array.isArray(c.footnotes) && c.footnotes.length) {
+          c.footnotes.forEach(function (fn) {
+            const fnPrefix = fn.num ? 'Примітка ' + fn.num + '. ' : 'Примітка. ';
+            lines.push((fnPrefix + fn.text).replace(/\s+/g, ' ').trim());
+          });
+        }
       });
     });
     return lines;
@@ -59,10 +65,10 @@ window.FRI_STATUT_DIFF = (function () {
       .trim();
   }
 
-  // Знімаємо початковий номер пункту/розділу ("6.12.", "IV.", "12.6.3."), щоб зсув нумерації не ламав вирівнювання
+  // Знімаємо початковий номер пункту/розділу ("6.12.", "IV.", "12.6.3.", "Примітка 1."), щоб зсув нумерації не ламав вирівнювання
   function normBody(s) {
     return normFull(s)
-      .replace(/^(?:[ivxlcdm]+\.|\d+(?:\.\d+)*\.?)\s+/i, '')
+      .replace(/^(?:примітка\s+\d+\.?|[ivxlcdm]+\.|\d+(?:\.\d+)*\.?)\s+/i, '')
       .replace(/[.;,:]+$/, '')
       .trim();
   }
