@@ -192,6 +192,58 @@
     });
   }
 
+  function renderOrganDuties(art, isSingle) {
+    const duties = window.FRI_ORGAN_DUTIES && window.FRI_ORGAN_DUTIES[art.id];
+    if (!duties || !duties.groups || !duties.groups.length) return '';
+
+    const groupsHtml = duties.groups.map(function (g) {
+      const itemsHtml = g.items.map(function (it) {
+        const refsHtml = (it.refs && it.refs.length)
+          ? ' <span class="organ-duties-refs">' + it.refs.map(function (r) {
+              return '<a class="organ-duties-ref" href="' + esc(r.href) + '">' + esc(r.label) + ' ↗</a>';
+            }).join('') + '</span>'
+          : '';
+        return '<li>' + esc(it.text) + refsHtml + '</li>';
+      }).join('');
+
+      return (
+        '<div class="organ-duties-group organ-duties-group--' + esc(g.key || 'own') + '">' +
+          '<h4 class="organ-duties-group-title">' + esc(g.title) + '</h4>' +
+          '<ul class="organ-duties-list">' + itemsHtml + '</ul>' +
+        '</div>'
+      );
+    }).join('');
+
+    const inner = (
+      '<div class="organ-duties-body">' +
+        '<p class="organ-duties-sub">' + esc(duties.subtitle) + '</p>' +
+        '<div class="organ-duties-grid">' + groupsHtml + '</div>' +
+      '</div>'
+    );
+
+    if (isSingle) {
+      return (
+        '<section class="organ-duties-box" aria-label="Карта обов’язків за всіма документами ФРІ">' +
+          '<div class="organ-duties-head">' +
+            '<span class="organ-duties-badge">Пам’ятка посадової особи</span>' +
+            '<h3 class="organ-duties-title">' + esc(duties.roleTitle) + ': що робити за всіма документами ФРІ</h3>' +
+          '</div>' +
+          inner +
+        '</section>'
+      );
+    }
+
+    return (
+      '<details class="organ-duties-details">' +
+        '<summary class="organ-duties-summary">' +
+          '<span class="organ-duties-badge">Пам’ятка</span>' +
+          '<span>Повна карта обов’язків, погоджень і звітування за всіма документами ФРІ (' + duties.groups.length + ' блоків)</span>' +
+        '</summary>' +
+        inner +
+      '</details>'
+    );
+  }
+
   function renderArticleCard(book, art, isSingle) {
     const baseHash = '#/' + book.id + '/' + art.id;
     const partsHtml = art.parts.map(function (p) {
@@ -228,6 +280,7 @@
           sourcesHtml +
         '</div>' +
         '<div class="recod-parts">' + partsHtml + '</div>' +
+        renderOrganDuties(art, isSingle) +
       '</article>'
     );
   }
@@ -408,12 +461,24 @@
         }
 
         const hits = [];
+        const dutiesMap = window.FRI_ORGAN_DUTIES || {};
         getBooks().forEach(function (b) {
           b.articles.forEach(function (a) {
             a.parts.forEach(function (p) {
               const hay = ('ст. ' + a.num + ' ' + a.title + ' ' + p.text + ' ' + (p.tag || '')).toLowerCase();
               if (hay.indexOf(q) !== -1) hits.push({ book: b, art: a, part: p });
             });
+            const d = dutiesMap[a.id];
+            if (d && d.groups) {
+              d.groups.forEach(function (g) {
+                g.items.forEach(function (it) {
+                  const hay = (d.roleTitle + ' ' + g.title + ' ' + it.text).toLowerCase();
+                  if (hay.indexOf(q) !== -1) {
+                    hits.push({ book: b, art: a, part: { num: g.title, text: it.text }, isDuty: true });
+                  }
+                });
+              });
+            }
           });
         });
 
@@ -426,9 +491,15 @@
         dropdown.innerHTML = (
           '<div class="inline-search-status">Знайдено: ' + hits.length + '</div>' +
           hits.slice(0, 25).map(function (h) {
+            const href = h.isDuty
+              ? '#/' + h.book.id + '/' + h.art.id
+              : '#/' + h.book.id + '/' + h.art.id + '?part=' + h.part.num;
+            const loc = h.isDuty
+              ? 'Пам’ятка · Ст. ' + h.art.num + ' — ' + h.art.title + ' (' + h.part.num + ')'
+              : 'Книга ' + h.book.roman + ' · Ст. ' + h.art.num + ', ч. ' + h.part.num + ' — ' + h.art.title;
             return (
-              '<a class="inline-search-item" href="#/' + h.book.id + '/' + h.art.id + '?part=' + h.part.num + '">' +
-                '<span class="inline-search-loc">Книга ' + esc(h.book.roman) + ' · Ст. ' + h.art.num + ', ч. ' + h.part.num + ' — ' + esc(h.art.title) + '</span>' +
+              '<a class="inline-search-item" href="' + href + '">' +
+                '<span class="inline-search-loc">' + esc(loc) + '</span>' +
                 '<span class="inline-search-snip">' + esc(h.part.text.slice(0, 180)) + (h.part.text.length > 180 ? '…' : '') + '</span>' +
               '</a>'
             );
