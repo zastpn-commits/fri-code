@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Кодекс ФРІ — Перенаправлення…</title>
+  <script>
+    (function () {
+      var p = window.location.pathname || '/';
+      var q = window.location.search || '';
+      var h = window.location.hash || '';
+      if (p.indexOf('/fri-code/recodified/') === 0) {
+        var relR = p.slice('/fri-code/recodified/'.length).replace(/^\/+|\/+$/g, '');
+        window.location.replace('/fri-code/recodified/#/' + relR + q);
+      } else if (p.indexOf('/fri-code/') === 0) {
+        var relC = p.slice('/fri-code/'.length).replace(/^\/+|\/+$/g, '');
+        window.location.replace('/fri-code/#/' + relC + q);
+      } else {
+        window.location.replace('/fri-code/' + h);
+      }
+    })();
+  </script>
+</head>
+<body></body>
+</html>

@@ -134,7 +134,67 @@
     document.body.removeChild(ta);
   }
 
+  const USE_CLEAN_URL = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  const BASE_PATH = (function () {
+    const b = document.querySelector('base');
+    if (b && b.getAttribute('href')) {
+      const u = new URL(b.getAttribute('href'), window.location.origin);
+      return u.pathname.replace(/\/+$/, '') + '/';
+    }
+    const p = window.location.pathname;
+    if (p === '/fri-code' || p.indexOf('/fri-code/') === 0) return '/fri-code/';
+    return '/';
+  })();
+
+  function toCleanUrl(hashOrPath) {
+    let raw = String(hashOrPath || '');
+    if (raw.indexOf('#/') === 0) raw = raw.slice(2);
+    else if (raw.indexOf('#') === 0) raw = raw.slice(1);
+    const sp = raw.split('?');
+    const cleanPath = sp[0].replace(/^\/+|\/+$/g, '');
+    const qs = sp[1] ? '?' + sp[1] : '';
+    if (!USE_CLEAN_URL) return '#/' + cleanPath + qs;
+    return BASE_PATH + cleanPath + qs;
+  }
+
+  function navigateTo(hashOrPath, replace) {
+    if (!USE_CLEAN_URL) {
+      const h = hashOrPath.indexOf('#') === 0 ? hashOrPath : '#/' + hashOrPath.replace(/^\/+/, '');
+      if (replace) window.location.replace(h);
+      else window.location.hash = h;
+      return;
+    }
+    const url = toCleanUrl(hashOrPath);
+    if (replace) window.history.replaceState(null, '', url);
+    else window.history.pushState(null, '', url);
+    route();
+  }
+
+  function rewriteHashLinks(root) {
+    if (!USE_CLEAN_URL || !root) return;
+    root.querySelectorAll('a[href^="#/"]').forEach(function (a) {
+      a.setAttribute('href', toCleanUrl(a.getAttribute('href')));
+    });
+  }
+
   function parseHash() {
+    if (USE_CLEAN_URL) {
+      if (window.location.hash && window.location.hash.indexOf('#/') === 0) {
+        window.history.replaceState(null, '', toCleanUrl(window.location.hash));
+      }
+      let rel = window.location.pathname;
+      if (rel.indexOf(BASE_PATH) === 0) rel = rel.slice(BASE_PATH.length);
+      rel = rel.replace(/\/?index\.html$/i, '').replace(/^\/+|\/+$/g, '');
+      const params = {};
+      if (window.location.search && window.location.search.length > 1) {
+        window.location.search.slice(1).split('&').forEach(function (kv) {
+          const pair = kv.split('=');
+          if (pair[0]) params[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
+        });
+      }
+      const segs = rel ? rel.split('/') : [];
+      return { segs: segs, params: params, rawHash: '#/' + rel + window.location.search };
+    }
     const raw = (window.location.hash || '#/').slice(1);
     const parts = raw.split('?');
     const path = parts[0].replace(/^\/+|\/+$/g, '');
@@ -196,7 +256,7 @@
       btn.addEventListener('click', function () {
         const tid = btn.getAttribute('data-title-toggle');
         state.expandedTitles[tid] = !state.expandedTitles[tid];
-        window.location.hash = '#/codex/' + tid;
+        navigateTo('#/codex/' + tid);
       });
     });
 
@@ -295,7 +355,9 @@
         const prefix = btn.getAttribute('data-copy-cite');
         const text = btn.getAttribute('data-cite-text');
         const hash = btn.getAttribute('data-cite-hash');
-        const fullUrl = window.location.href.split('#')[0] + hash;
+        const fullUrl = USE_CLEAN_URL
+          ? window.location.origin + toCleanUrl(hash)
+          : window.location.href.split('#')[0] + hash;
         const formatted = prefix + ': «' + text + '»\n' + fullUrl;
         copyText(formatted, 'Цитату скопійовано');
       });
@@ -1067,6 +1129,7 @@
     } else {
       renderHome();
     }
+    rewriteHashLinks(document);
   }
 
   // ---------- Coverage & Integrity Verification ----------
@@ -1140,6 +1203,31 @@
     });
     closeBtn.addEventListener('click', closeMobileDrawer);
     backdrop.addEventListener('click', closeMobileDrawer);
+
+    if (USE_CLEAN_URL) {
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+        const rawHref = a.getAttribute('href') || '';
+        if (rawHref.indexOf('#/') === 0) {
+          e.preventDefault();
+          navigateTo(rawHref);
+          return;
+        }
+        if (rawHref.indexOf('mailto:') === 0 || rawHref.indexOf('tel:') === 0 || rawHref.indexOf('#') === 0) return;
+        let u;
+        try { u = new URL(a.href); } catch (err) { return; }
+        if (u.origin !== window.location.origin) return;
+        if (u.pathname.indexOf(BASE_PATH) !== 0) return;
+        const rel = u.pathname.slice(BASE_PATH.length);
+        if (/^(?:recodified|pdfs|assets)(?:\/|$)/i.test(rel) || /\.pdf$/i.test(rel)) return;
+        e.preventDefault();
+        window.history.pushState(null, '', u.pathname + u.search);
+        route();
+      });
+      window.addEventListener('popstate', route);
+    }
 
     window.addEventListener('hashchange', route);
     window.addEventListener('scroll', function () {
