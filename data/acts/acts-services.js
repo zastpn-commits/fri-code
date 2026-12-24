@@ -944,7 +944,7 @@ window.FRI_ACTS['partnerska-sluzhba'] = {
 
 window.FRI_ACTS['pzs'] = {
   id: 'pzs',
-  shortTitle: 'Положення про ПЗС',
+  shortTitle: 'Положення про Правозахисну службу',
   title: 'Положення про Правозахисну службу ФРІ',
   officialTitle: 'Положення про Правозахисну службу ФРІ',
   type: 'polozhennya',
