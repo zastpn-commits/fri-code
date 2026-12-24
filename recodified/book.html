@@ -600,7 +600,7 @@
               const duties = window.FRI_ORGAN_DUTIES && window.FRI_ORGAN_DUTIES[a.id];
               const dutiesHtml = (duties && duties.groups && duties.groups.length)
                 ? '<div class="book-duties">' +
-                    '<div class="book-duties-head">Пам’ятка посадової особи: ' + esc(duties.roleTitle) + ' (усі документи ФРІ)</div>' +
+                    '<div class="book-duties-head">Гайд для ролі: ' + esc(duties.roleTitle) + ' (усі документи ФРІ)</div>' +
                     duties.groups.map(function (g) {
                       return (
                         '<div class="book-duties-group">' +

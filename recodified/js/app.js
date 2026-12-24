@@ -274,7 +274,7 @@
       return (
         '<section class="organ-duties-box" aria-label="Карта обов’язків за всіма документами ФРІ">' +
           '<div class="organ-duties-head">' +
-            '<span class="organ-duties-badge">Пам’ятка посадової особи</span>' +
+            '<span class="organ-duties-badge">Гайд для ролі</span>' +
             '<h3 class="organ-duties-title">' + esc(duties.roleTitle) + ': що робити за всіма документами ФРІ</h3>' +
           '</div>' +
           inner +
@@ -285,7 +285,7 @@
     return (
       '<details class="organ-duties-details">' +
         '<summary class="organ-duties-summary">' +
-          '<span class="organ-duties-badge">Пам’ятка</span>' +
+          '<span class="organ-duties-badge">Гайд</span>' +
           '<span>Повна карта обов’язків, погоджень і звітування за всіма документами ФРІ (' + duties.groups.length + ' блоків)</span>' +
         '</summary>' +
         inner +
@@ -299,10 +299,10 @@
     return (
       '<div class="organ-duties-link-note">' +
         '<div class="organ-duties-link-text">' +
-          '<span class="organ-duties-badge">Пам’ятка</span>' +
+          '<span class="organ-duties-badge">Гайд</span>' +
           '<span>Зведена карта обов’язків, погоджень і звітування: <strong>' + esc(duties.roleTitle) + '</strong></span>' +
         '</div>' +
-        '<a class="organ-duties-link-btn" href="#/handbooks/' + art.id + '">Відкрити пам’ятку →</a>' +
+        '<a class="organ-duties-link-btn" href="#/handbooks/' + art.id + '">Відкрити гайд →</a>' +
       '</div>'
     );
   }
@@ -438,7 +438,7 @@
   function renderHandbooksSidebar(activeArtId) {
     const container = document.getElementById('sidebar-content');
     const items = getAllHandbooks();
-    let html = '<div class="sidebar-section-label">Пам’ятки органів і ролей (' + items.length + ')</div>';
+    let html = '<div class="sidebar-section-label">Гайди для органів і ролей (' + items.length + ')</div>';
     html += items.map(function (it) {
       const isActive = it.article.id === activeArtId;
       return (
@@ -457,15 +457,15 @@
   function renderHandbooksList() {
     setActiveMode('handbooks');
     renderHandbooksSidebar(null);
-    document.title = 'Пам’ятки органів і ролей — Звід ФРІ';
+    document.title = 'Гайди для органів і ролей — Звід ФРІ';
 
     const items = getAllHandbooks();
     const main = document.getElementById('main-content');
     main.innerHTML = (
-      '<nav class="breadcrumbs"><a href="#/">Звід ФРІ</a><span class="breadcrumb-sep">/</span><span>Пам’ятки органів і ролей</span></nav>' +
+      '<nav class="breadcrumbs"><a href="#/">Звід ФРІ</a><span class="breadcrumb-sep">/</span><span>Гайди для органів і ролей</span></nav>' +
       '<header class="article-header">' +
         '<div class="article-eyebrow">Зведені карти обов’язків</div>' +
-        '<h1 class="article-title">Пам’ятки органів і ролей (' + items.length + ')</h1>' +
+        '<h1 class="article-title">Гайди для органів і ролей (' + items.length + ')</h1>' +
         '<p class="article-summary">Практичні чеклісти для кожної посади, колегіального органу та команди: що робити самостійно, що з ким погоджувати, коли і кому звітувати, які є обмеження та типові порушення з практики стягнень.</p>' +
       '</header>' +
       '<div class="acts-grid">' +
@@ -476,7 +476,7 @@
               '<h2 class="act-card-title"><a href="#/handbooks/' + it.article.id + '">' + esc(it.duties.roleTitle) + '</a></h2>' +
               '<p class="act-card-summary">' + esc(it.duties.subtitle) + '</p>' +
               '<div class="act-card-footer">' +
-                '<a href="#/handbooks/' + it.article.id + '" style="font-weight:600">Відкрити пам’ятку →</a>' +
+                '<a href="#/handbooks/' + it.article.id + '" style="font-weight:600">Відкрити гайд →</a>' +
                 '<a href="#/' + it.book.id + '/' + it.article.id + '">Стаття ' + it.article.num + ' Зводу ↗</a>' +
               '</div>' +
             '</div>'
@@ -498,13 +498,13 @@
 
     setActiveMode('handbooks');
     renderHandbooksSidebar(cur.article.id);
-    document.title = cur.duties.roleTitle + ' — Пам’ятки органів — Звід ФРІ';
+    document.title = cur.duties.roleTitle + ' — Гайди для органів і ролей — Звід ФРІ';
 
     const main = document.getElementById('main-content');
     main.innerHTML = (
       '<nav class="breadcrumbs">' +
         '<a href="#/">Звід ФРІ</a><span class="breadcrumb-sep">/</span>' +
-        '<a href="#/handbooks">Пам’ятки органів і ролей</a><span class="breadcrumb-sep">/</span>' +
+        '<a href="#/handbooks">Гайди для органів і ролей</a><span class="breadcrumb-sep">/</span>' +
         '<span>' + esc(cur.duties.roleTitle) + '</span>' +
       '</nav>' +
       '<header class="article-header">' +
@@ -513,7 +513,7 @@
         '<p class="article-summary">' + esc(cur.duties.subtitle) + '</p>' +
         '<div class="act-meta-actions" style="margin-top:12px">' +
           '<a class="btn-outline" href="#/' + cur.book.id + '/' + cur.article.id + '">Читати статтю ' + cur.article.num + ' «' + esc(cur.article.title) + '» →</a>' +
-          '<a class="btn-outline" href="#/handbooks">Усі пам’ятки (' + items.length + ')</a>' +
+          '<a class="btn-outline" href="#/handbooks">Усі гайди (' + items.length + ')</a>' +
         '</div>' +
       '</header>' +
       '<div class="recod-article-card" style="border-top:none">' +
@@ -522,8 +522,8 @@
       renderPagerHtml(
         prev ? { href: '#/handbooks/' + prev.article.id, name: prev.duties.roleTitle } : null,
         next ? { href: '#/handbooks/' + next.article.id, name: next.duties.roleTitle } : null,
-        'Попередня пам’ятка',
-        'Наступна пам’ятка'
+        'Попередній гайд',
+        'Наступний гайд'
       )
     );
     wireScrollTop(main);
@@ -638,7 +638,7 @@
             g.items.forEach(function (it) {
               recodSearchIndex.push({
                 href: '#/handbooks/' + a.id,
-                locLabel: 'Пам’ятка · Ст. ' + a.num + ' — ' + d.roleTitle + ' (' + g.title + ')',
+                locLabel: 'Гайд · Ст. ' + a.num + ' — ' + d.roleTitle + ' (' + g.title + ')',
                 text: it.text,
                 priorityBoost: 2,
                 idx: core.buildDocIndexEntry({
