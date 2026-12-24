@@ -578,6 +578,84 @@
     animateMain(main);
   }
 
+  function renderCalendarSidebar() {
+    const cal = window.FRI_CALENDAR;
+    const container = document.getElementById('sidebar-content');
+    if (!cal || !cal.groups) return;
+    let html = '<div class="sidebar-section-label">Розділи календаря</div>';
+    html += cal.groups.map(function (g) {
+      return (
+        '<a class="nav-act-link" href="#/calendar" data-cal-jump="' + esc(g.id) + '">' +
+          '<span>' + esc(g.title) + '</span>' +
+          '<span class="nav-act-meta">' + g.items.length + ' строків</span>' +
+        '</a>'
+      );
+    }).join('');
+    container.innerHTML = html;
+    container.querySelectorAll('[data-cal-jump]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        closeMobileDrawer();
+        const target = document.getElementById('cal-' + a.getAttribute('data-cal-jump'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+  function renderCalendarPage() {
+    const cal = window.FRI_CALENDAR;
+    if (!cal) return renderHome();
+    setActiveMode('calendar');
+    renderCalendarSidebar();
+    document.title = 'Календар ФРІ — Дати та строки — Звід ФРІ';
+
+    const totalItems = cal.groups.reduce(function (sum, g) { return sum + g.items.length; }, 0);
+
+    const groupsHtml = cal.groups.map(function (g) {
+      const itemsHtml = g.items.map(function (it) {
+        const refsHtml = (it.refs && it.refs.length)
+          ? '<span class="organ-duties-refs">' + it.refs.map(function (r) {
+              return '<a class="organ-duties-ref" href="' + esc(r.href) + '">' + esc(r.label) + ' ↗</a>';
+            }).join('') + '</span>'
+          : '';
+        return (
+          '<div class="cal-item">' +
+            '<div class="cal-when">' + esc(it.when) + '</div>' +
+            '<div class="cal-body">' +
+              '<div class="cal-title">' + esc(it.title) + '</div>' +
+              '<div class="cal-who">' + esc(it.who) + ' ' + refsHtml + '</div>' +
+              '<p class="cal-details">' + esc(it.details) + '</p>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      return (
+        '<section class="cal-group" id="cal-' + esc(g.id) + '">' +
+          '<h2 class="section-heading">' + esc(g.title) + ' (' + g.items.length + ')</h2>' +
+          '<p class="cal-group-desc">' + esc(g.desc) + '</p>' +
+          '<div class="cal-list">' + itemsHtml + '</div>' +
+        '</section>'
+      );
+    }).join('');
+
+    const main = document.getElementById('main-content');
+    main.innerHTML = (
+      '<nav class="breadcrumbs"><a href="#/">Звід ФРІ</a><span class="breadcrumb-sep">/</span><span>Календар ФРІ</span></nav>' +
+      '<header class="article-header">' +
+        '<div class="article-eyebrow">Зведена хронологія · ' + totalItems + ' дат і строків</div>' +
+        '<h1 class="article-title">' + esc(cal.title) + '</h1>' +
+        '<p class="article-summary">' + esc(cal.subtitle) + '</p>' +
+      '</header>' +
+      groupsHtml +
+      '<div style="margin-top:24px;text-align:center">' +
+        '<button type="button" class="pager-top-btn" data-scroll-top="1">↑ На початок</button>' +
+      '</div>'
+    );
+    wireScrollTop(main);
+    animateMain(main);
+  }
+
   function renderBook(bookId, artId, partNum) {
     const books = getBooks();
     const bIdx = books.findIndex(function (b) { return b.id === bookId; });
@@ -701,6 +779,27 @@
         }
       });
     });
+
+    const cal = window.FRI_CALENDAR;
+    if (cal && cal.groups) {
+      cal.groups.forEach(function (g) {
+        g.items.forEach(function (it) {
+          recodSearchIndex.push({
+            href: '#/calendar',
+            locLabel: 'Календар ФРІ · ' + it.when,
+            text: it.title + ' — ' + it.who + '. ' + it.details,
+            priorityBoost: 2,
+            idx: core.buildDocIndexEntry({
+              num: '',
+              title: it.when + ' ' + it.title,
+              body: it.who + ' ' + it.details,
+              meta: 'календар дата строк дедлайн ' + g.title
+            })
+          });
+        });
+      });
+    }
+
     return recodSearchIndex;
   }
 
@@ -819,6 +918,7 @@
 
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (segs.length === 0 || segs[0] === 'collisions') renderHome();
+    else if (segs[0] === 'calendar') renderCalendarPage();
     else if (segs[0] === 'handbooks') {
       if (segs[1]) renderHandbookDetail(segs[1]);
       else renderHandbooksList();

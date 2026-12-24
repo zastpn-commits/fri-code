@@ -111,7 +111,9 @@ Get-ChildItem -Path (Join-Path $root 'recodified\data\books-*.js') | ForEach-Obj
   }
 }
 
-# 5. Handbooks catalog & detail pages in Zvid FRI (recodified/handbooks)
+# 5. Handbooks & Calendar pages in Zvid FRI (recodified/handbooks, recodified/calendar)
+Write-RouteHtml $recodTpl 'recodified\calendar\index.html' "Календар ФРІ — Дати та строки — Звід ФРІ" "Усі фіксовані дати, регулярні цикли та процесуальні строки з усіх внутрішніх нормативних актів ВМГО «ФРІ»." 'https://zolotar.team/fri-code/recodified/calendar'
+$generated++
 Write-RouteHtml $recodTpl 'recodified\handbooks\index.html' "Гайди для органів і ролей (25) — Звід ФРІ" "Зведені карти обов’язків, погоджень, звітування та типових порушень для всіх органів, служб і ролей ВМГО «ФРІ»." 'https://zolotar.team/fri-code/recodified/handbooks'
 $generated++
 
