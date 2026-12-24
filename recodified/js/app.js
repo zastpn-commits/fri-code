@@ -293,6 +293,20 @@
     );
   }
 
+  function renderHandbookLinkNote(art) {
+    const duties = window.FRI_ORGAN_DUTIES && window.FRI_ORGAN_DUTIES[art.id];
+    if (!duties) return '';
+    return (
+      '<div class="organ-duties-link-note">' +
+        '<div class="organ-duties-link-text">' +
+          '<span class="organ-duties-badge">Пам’ятка</span>' +
+          '<span>Зведена карта обов’язків, погоджень і звітування: <strong>' + esc(duties.roleTitle) + '</strong></span>' +
+        '</div>' +
+        '<a class="organ-duties-link-btn" href="#/handbooks/' + art.id + '">Відкрити пам’ятку →</a>' +
+      '</div>'
+    );
+  }
+
   function renderArticleCard(book, art, isSingle) {
     const baseHash = '#/' + book.id + '/' + art.id;
     const partsHtml = art.parts.map(function (p) {
@@ -329,7 +343,7 @@
           sourcesHtml +
         '</div>' +
         '<div class="recod-parts">' + partsHtml + '</div>' +
-        renderOrganDuties(art, isSingle) +
+        renderHandbookLinkNote(art) +
       '</article>'
     );
   }
@@ -623,7 +637,7 @@
           d.groups.forEach(function (g) {
             g.items.forEach(function (it) {
               recodSearchIndex.push({
-                href: '#/' + b.id + '/' + a.id,
+                href: '#/handbooks/' + a.id,
                 locLabel: 'Пам’ятка · Ст. ' + a.num + ' — ' + d.roleTitle + ' (' + g.title + ')',
                 text: it.text,
                 priorityBoost: 2,

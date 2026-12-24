@@ -312,3 +312,39 @@
   color: #ffffff;
   text-decoration: none;
 }
+
+.organ-duties-link-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #f4eefb;
+  border-top: 2px solid var(--fri-purple);
+  font-size: 13.5px;
+  color: var(--fri-blackberry);
+}
+.organ-duties-link-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.organ-duties-link-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  background: var(--fri-purple);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+.organ-duties-link-btn:hover {
+  background: var(--fri-blackberry);
+  color: #ffffff;
+  text-decoration: none;
+}
