@@ -422,33 +422,58 @@
     animateMain(main);
   }
 
+  const GOVERNING_ORGAN_IDS = {
+    'st-25': 1, 'st-26': 1, 'st-27': 1, 'st-28': 1, 'st-29': 1,
+    'st-31': 1, 'st-33': 1, 'st-34': 1, 'st-35': 1, 'st-36': 1
+  };
+
   function getAllHandbooks() {
     const dutiesMap = window.FRI_ORGAN_DUTIES || {};
-    const out = [];
+    const governing = [];
+    const others = [];
     getBooks().forEach(function (b) {
       b.articles.forEach(function (a) {
         if (dutiesMap[a.id]) {
-          out.push({ book: b, article: a, duties: dutiesMap[a.id] });
+          const item = {
+            book: b,
+            article: a,
+            duties: dutiesMap[a.id],
+            isGoverning: !!GOVERNING_ORGAN_IDS[a.id]
+          };
+          if (item.isGoverning) governing.push(item);
+          else others.push(item);
         }
       });
     });
-    return out;
+    return governing.concat(others);
   }
 
   function renderHandbooksSidebar(activeArtId) {
     const container = document.getElementById('sidebar-content');
     const items = getAllHandbooks();
-    let html = '<div class="sidebar-section-label">Гайди для органів і ролей (' + items.length + ')</div>';
-    html += items.map(function (it) {
-      const isActive = it.article.id === activeArtId;
+    const governing = items.filter(function (it) { return it.isGoverning; });
+    const others = items.filter(function (it) { return !it.isGoverning; });
+
+    function renderGroup(label, list) {
       return (
-        '<a class="nav-act-link' + (isActive ? ' active' : '') + '" href="#/handbooks/' + it.article.id + '">' +
-          '<span>' + esc(it.duties.roleTitle) + '</span>' +
-          '<span class="nav-act-meta">Книга ' + esc(it.book.roman) + ' · Ст. ' + it.article.num + '</span>' +
-        '</a>'
+        '<div class="sidebar-section-label">' + label + ' (' + list.length + ')</div>' +
+        list.map(function (it) {
+          const isActive = it.article.id === activeArtId;
+          return (
+            '<a class="nav-act-link' + (isActive ? ' active' : '') + '" href="#/handbooks/' + it.article.id + '">' +
+              '<span>' + esc(it.duties.roleTitle) + '</span>' +
+              '<span class="nav-act-meta">Книга ' + esc(it.book.roman) + ' · Ст. ' + it.article.num + '</span>' +
+            '</a>'
+          );
+        }).join('')
       );
-    }).join('');
-    container.innerHTML = html;
+    }
+
+    container.innerHTML = (
+      renderGroup('Керівні органи', governing) +
+      '<div style="height:12px"></div>' +
+      renderGroup('Інші ролі', others)
+    );
     container.querySelectorAll('a').forEach(function (a) {
       a.addEventListener('click', closeMobileDrawer);
     });
@@ -460,6 +485,29 @@
     document.title = 'Гайди для органів і ролей — Звід ФРІ';
 
     const items = getAllHandbooks();
+    const governing = items.filter(function (it) { return it.isGoverning; });
+    const others = items.filter(function (it) { return !it.isGoverning; });
+
+    function renderCards(list) {
+      return (
+        '<div class="acts-grid">' +
+          list.map(function (it) {
+            return (
+              '<div class="act-card">' +
+                '<div><span class="source-badge source-badge--subordinate">Книга ' + esc(it.book.roman) + ' · Ст. ' + it.article.num + '</span></div>' +
+                '<h2 class="act-card-title"><a href="#/handbooks/' + it.article.id + '">' + esc(it.duties.roleTitle) + '</a></h2>' +
+                '<p class="act-card-summary">' + esc(it.duties.subtitle) + '</p>' +
+                '<div class="act-card-footer">' +
+                  '<a href="#/handbooks/' + it.article.id + '" style="font-weight:600">Відкрити гайд →</a>' +
+                  '<a href="#/' + it.book.id + '/' + it.article.id + '">Стаття ' + it.article.num + ' Зводу ↗</a>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>'
+      );
+    }
+
     const main = document.getElementById('main-content');
     main.innerHTML = (
       '<nav class="breadcrumbs"><a href="#/">Звід ФРІ</a><span class="breadcrumb-sep">/</span><span>Гайди для органів і ролей</span></nav>' +
@@ -468,21 +516,10 @@
         '<h1 class="article-title">Гайди для органів і ролей (' + items.length + ')</h1>' +
         '<p class="article-summary">Практичні чеклісти для кожної посади, колегіального органу та команди: що робити самостійно, що з ким погоджувати, коли і кому звітувати, які є обмеження та типові порушення з практики стягнень.</p>' +
       '</header>' +
-      '<div class="acts-grid">' +
-        items.map(function (it) {
-          return (
-            '<div class="act-card">' +
-              '<div><span class="source-badge source-badge--subordinate">Книга ' + esc(it.book.roman) + ' · Ст. ' + it.article.num + '</span></div>' +
-              '<h2 class="act-card-title"><a href="#/handbooks/' + it.article.id + '">' + esc(it.duties.roleTitle) + '</a></h2>' +
-              '<p class="act-card-summary">' + esc(it.duties.subtitle) + '</p>' +
-              '<div class="act-card-footer">' +
-                '<a href="#/handbooks/' + it.article.id + '" style="font-weight:600">Відкрити гайд →</a>' +
-                '<a href="#/' + it.book.id + '/' + it.article.id + '">Стаття ' + it.article.num + ' Зводу ↗</a>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('') +
-      '</div>'
+      '<h2 class="section-heading">Керівні органи (' + governing.length + ')</h2>' +
+      renderCards(governing) +
+      '<h2 class="section-heading" style="margin-top:28px">Інші ролі (' + others.length + ')</h2>' +
+      renderCards(others)
     );
     animateMain(main);
   }
