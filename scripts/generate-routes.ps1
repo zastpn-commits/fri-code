@@ -111,4 +111,19 @@ Get-ChildItem -Path (Join-Path $root 'recodified\data\books-*.js') | ForEach-Obj
   }
 }
 
+# 5. Handbooks catalog & detail pages in Zvid FRI (recodified/handbooks)
+Write-RouteHtml $recodTpl 'recodified\handbooks\index.html' "Пам'ятки органів і ролей (25) — Звід ФРІ" "Зведені карти обов’язків, погоджень, звітування та типових порушень для всіх органів, служб і ролей ВМГО «ФРІ»." 'https://zolotar.team/fri-code/recodified/handbooks'
+$generated++
+
+$dutiesTxt = Get-Content -Path (Join-Path $root 'recodified\data\organ-duties.js') -Raw -Encoding UTF8
+$dutiesBlocks = $dutiesTxt -split "\r?\n  '(st-\d+)':\s*\{"
+for ($i = 1; $i -lt $dutiesBlocks.Count; $i += 2) {
+  $stId = $dutiesBlocks[$i]
+  $db = $dutiesBlocks[$i + 1]
+  $rTitle = if ($db -match "roleTitle:\s*'([^']+)'") { $Matches[1] } else { $stId }
+  $rSub = if ($db -match "subtitle:\s*'([^']+)'") { $Matches[1] } else { "Пам’ятка посадової особи: $rTitle." }
+  Write-RouteHtml $recodTpl "recodified\handbooks\$stId\index.html" "$rTitle — Пам’ятки органів — Звід ФРІ" $rSub "https://zolotar.team/fri-code/recodified/handbooks/$stId"
+  $generated++
+}
+
 Write-Output "Generated $generated static route HTML files with OpenGraph metadata."

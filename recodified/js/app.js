@@ -408,6 +408,114 @@
     animateMain(main);
   }
 
+  function getAllHandbooks() {
+    const dutiesMap = window.FRI_ORGAN_DUTIES || {};
+    const out = [];
+    getBooks().forEach(function (b) {
+      b.articles.forEach(function (a) {
+        if (dutiesMap[a.id]) {
+          out.push({ book: b, article: a, duties: dutiesMap[a.id] });
+        }
+      });
+    });
+    return out;
+  }
+
+  function renderHandbooksSidebar(activeArtId) {
+    const container = document.getElementById('sidebar-content');
+    const items = getAllHandbooks();
+    let html = '<div class="sidebar-section-label">Пам’ятки органів і ролей (' + items.length + ')</div>';
+    html += items.map(function (it) {
+      const isActive = it.article.id === activeArtId;
+      return (
+        '<a class="nav-act-link' + (isActive ? ' active' : '') + '" href="#/handbooks/' + it.article.id + '">' +
+          '<span>' + esc(it.duties.roleTitle) + '</span>' +
+          '<span class="nav-act-meta">Книга ' + esc(it.book.roman) + ' · Ст. ' + it.article.num + '</span>' +
+        '</a>'
+      );
+    }).join('');
+    container.innerHTML = html;
+    container.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', closeMobileDrawer);
+    });
+  }
+
+  function renderHandbooksList() {
+    setActiveMode('handbooks');
+    renderHandbooksSidebar(null);
+    document.title = 'Пам’ятки органів і ролей — Звід ФРІ';
+
+    const items = getAllHandbooks();
+    const main = document.getElementById('main-content');
+    main.innerHTML = (
+      '<nav class="breadcrumbs"><a href="#/">Звід ФРІ</a><span class="breadcrumb-sep">/</span><span>Пам’ятки органів і ролей</span></nav>' +
+      '<header class="article-header">' +
+        '<div class="article-eyebrow">Зведені карти обов’язків</div>' +
+        '<h1 class="article-title">Пам’ятки органів і ролей (' + items.length + ')</h1>' +
+        '<p class="article-summary">Практичні чеклісти для кожної посади, колегіального органу та команди: що робити самостійно, що з ким погоджувати, коли і кому звітувати, які є обмеження та типові порушення з практики стягнень.</p>' +
+      '</header>' +
+      '<div class="acts-grid">' +
+        items.map(function (it) {
+          return (
+            '<div class="act-card">' +
+              '<div><span class="source-badge source-badge--subordinate">Книга ' + esc(it.book.roman) + ' · Ст. ' + it.article.num + '</span></div>' +
+              '<h2 class="act-card-title"><a href="#/handbooks/' + it.article.id + '">' + esc(it.duties.roleTitle) + '</a></h2>' +
+              '<p class="act-card-summary">' + esc(it.duties.subtitle) + '</p>' +
+              '<div class="act-card-footer">' +
+                '<a href="#/handbooks/' + it.article.id + '" style="font-weight:600">Відкрити пам’ятку →</a>' +
+                '<a href="#/' + it.book.id + '/' + it.article.id + '">Стаття ' + it.article.num + ' Зводу ↗</a>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+    animateMain(main);
+  }
+
+  function renderHandbookDetail(artId) {
+    const items = getAllHandbooks();
+    const idx = items.findIndex(function (x) { return x.article.id === artId; });
+    if (idx < 0) return renderHandbooksList();
+
+    const cur = items[idx];
+    const prev = idx > 0 ? items[idx - 1] : null;
+    const next = idx < items.length - 1 ? items[idx + 1] : null;
+
+    setActiveMode('handbooks');
+    renderHandbooksSidebar(cur.article.id);
+    document.title = cur.duties.roleTitle + ' — Пам’ятки органів — Звід ФРІ';
+
+    const main = document.getElementById('main-content');
+    main.innerHTML = (
+      '<nav class="breadcrumbs">' +
+        '<a href="#/">Звід ФРІ</a><span class="breadcrumb-sep">/</span>' +
+        '<a href="#/handbooks">Пам’ятки органів і ролей</a><span class="breadcrumb-sep">/</span>' +
+        '<span>' + esc(cur.duties.roleTitle) + '</span>' +
+      '</nav>' +
+      '<header class="article-header">' +
+        '<div style="margin-bottom:8px"><span class="source-badge source-badge--subordinate">Книга ' + esc(cur.book.roman) + ' · Стаття ' + cur.article.num + '</span></div>' +
+        '<h1 class="article-title">' + esc(cur.duties.roleTitle) + '</h1>' +
+        '<p class="article-summary">' + esc(cur.duties.subtitle) + '</p>' +
+        '<div class="act-meta-actions" style="margin-top:12px">' +
+          '<a class="btn-outline" href="#/' + cur.book.id + '/' + cur.article.id + '">Читати статтю ' + cur.article.num + ' «' + esc(cur.article.title) + '» →</a>' +
+          '<a class="btn-outline" href="#/handbooks">Усі пам’ятки (' + items.length + ')</a>' +
+        '</div>' +
+      '</header>' +
+      '<div class="recod-article-card" style="border-top:none">' +
+        renderOrganDuties(cur.article, true) +
+      '</div>' +
+      renderPagerHtml(
+        prev ? { href: '#/handbooks/' + prev.article.id, name: prev.duties.roleTitle } : null,
+        next ? { href: '#/handbooks/' + next.article.id, name: next.duties.roleTitle } : null,
+        'Попередня пам’ятка',
+        'Наступна пам’ятка'
+      )
+    );
+    wireScrollTop(main);
+    animateMain(main);
+  }
+
   function renderBook(bookId, artId, partNum) {
     const books = getBooks();
     const bIdx = books.findIndex(function (b) { return b.id === bookId; });
@@ -649,7 +757,10 @@
 
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (segs.length === 0 || segs[0] === 'collisions') renderHome();
-    else renderBook(segs[0], segs[1] || null, partNum);
+    else if (segs[0] === 'handbooks') {
+      if (segs[1]) renderHandbookDetail(segs[1]);
+      else renderHandbooksList();
+    } else renderBook(segs[0], segs[1] || null, partNum);
     rewriteHashLinks(document);
   }
 
