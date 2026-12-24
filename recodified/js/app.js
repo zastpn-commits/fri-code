@@ -426,33 +426,46 @@
     'st-25': 1, 'st-26': 1, 'st-27': 1, 'st-28': 1, 'st-29': 1,
     'st-31': 1, 'st-33': 1, 'st-34': 1, 'st-35': 1, 'st-36': 1
   };
+  const SERVICE_ORGAN_IDS = {
+    'st-39': 1, 'st-40': 1, 'st-41': 1, 'st-42': 1, 'st-43': 1, 'st-44': 1, 'st-52': 1
+  };
+
+  function getHandbookCategory(artId) {
+    if (GOVERNING_ORGAN_IDS[artId]) return 'governing';
+    if (SERVICE_ORGAN_IDS[artId]) return 'services';
+    return 'others';
+  }
 
   function getAllHandbooks() {
     const dutiesMap = window.FRI_ORGAN_DUTIES || {};
     const governing = [];
+    const services = [];
     const others = [];
     getBooks().forEach(function (b) {
       b.articles.forEach(function (a) {
         if (dutiesMap[a.id]) {
+          const cat = getHandbookCategory(a.id);
           const item = {
             book: b,
             article: a,
             duties: dutiesMap[a.id],
-            isGoverning: !!GOVERNING_ORGAN_IDS[a.id]
+            category: cat
           };
-          if (item.isGoverning) governing.push(item);
+          if (cat === 'governing') governing.push(item);
+          else if (cat === 'services') services.push(item);
           else others.push(item);
         }
       });
     });
-    return governing.concat(others);
+    return governing.concat(services, others);
   }
 
   function renderHandbooksSidebar(activeArtId) {
     const container = document.getElementById('sidebar-content');
     const items = getAllHandbooks();
-    const governing = items.filter(function (it) { return it.isGoverning; });
-    const others = items.filter(function (it) { return !it.isGoverning; });
+    const governing = items.filter(function (it) { return it.category === 'governing'; });
+    const services = items.filter(function (it) { return it.category === 'services'; });
+    const others = items.filter(function (it) { return it.category === 'others'; });
 
     function renderGroup(label, list) {
       return (
@@ -472,6 +485,8 @@
     container.innerHTML = (
       renderGroup('Керівні органи', governing) +
       '<div style="height:12px"></div>' +
+      renderGroup('Служби ФРІ', services) +
+      '<div style="height:12px"></div>' +
       renderGroup('Інші ролі', others)
     );
     container.querySelectorAll('a').forEach(function (a) {
@@ -485,8 +500,9 @@
     document.title = 'Гайди для органів і ролей — Звід ФРІ';
 
     const items = getAllHandbooks();
-    const governing = items.filter(function (it) { return it.isGoverning; });
-    const others = items.filter(function (it) { return !it.isGoverning; });
+    const governing = items.filter(function (it) { return it.category === 'governing'; });
+    const services = items.filter(function (it) { return it.category === 'services'; });
+    const others = items.filter(function (it) { return it.category === 'others'; });
 
     function renderCards(list) {
       return (
@@ -518,6 +534,8 @@
       '</header>' +
       '<h2 class="section-heading">Керівні органи (' + governing.length + ')</h2>' +
       renderCards(governing) +
+      '<h2 class="section-heading" style="margin-top:28px">Служби ФРІ (' + services.length + ')</h2>' +
+      renderCards(services) +
       '<h2 class="section-heading" style="margin-top:28px">Інші ролі (' + others.length + ')</h2>' +
       renderCards(others)
     );
