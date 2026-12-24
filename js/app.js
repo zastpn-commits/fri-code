@@ -156,6 +156,7 @@
     if (!USE_CLEAN_URL) return '#/' + cleanPath + qs;
     return BASE_PATH + cleanPath + qs;
   }
+  window.FRI_CLEAN_URL = toCleanUrl;
 
   function navigateTo(hashOrPath, replace) {
     if (!USE_CLEAN_URL) {
@@ -545,14 +546,14 @@
         '<section class="norm-block ' + blockCls + '" id="' + blockDomId + '">' +
           '<div class="norm-block-header">' +
             '<div class="norm-block-header-left">' +
-              '<a class="source-badge ' + badgeCls + '" href="' + actSecHref + '" title="Відкрити у першоджерелі">' +
+              '<a class="source-badge ' + badgeCls + '" href="' + actSecHref + '" title="Відкрити повний текст акта">' +
                 esc(act.typeLabel) + ' · ' + esc(act.shortTitle) + (sec.num ? ' · розд. ' + esc(sec.num) : '') +
               '</a>' +
               (block.excerpt ? '<span class="excerpt-tag">Пов’язаний витяг</span>' : '') +
               '<h2 class="norm-block-heading">' + esc(headingText) + '</h2>' +
             '</div>' +
             '<div class="norm-block-links">' +
-              '<a href="' + actSecHref + '">Першоджерело</a>' +
+              '<a href="' + actSecHref + '">Повний текст</a>' +
               '<a href="' + esc(act.pdfFile) + '" target="_blank" rel="noopener">PDF ↗</a>' +
             '</div>' +
           '</div>' +
@@ -618,6 +619,8 @@
     wireClauseButtons(main);
     wireScrollTop(main);
     animateMain(main);
+    rewriteHashLinks(document);
+    document.title = article.num + ' ' + article.title + ' — Кодекс ФРІ';
 
     main.querySelectorAll('[data-src-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -775,7 +778,7 @@
     main.innerHTML = (
       '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span><span>Практика Контрольно-ревізійної комісії</span></nav>' +
       '<header class="article-header">' +
-        '<div class="article-eyebrow">Правозастосовна практика (US Code Annotated)</div>' +
+        '<div class="article-eyebrow">Правозастосовна практика</div>' +
         '<h1 class="article-title">Приписи та практика Контрольно-ревізійної комісії</h1>' +
         '<p class="article-summary">Системні безстрокові приписи Контрольно-ревізійної комісії ФРІ, які конкретизують застосування норм Статуту й положень. Ці примітки також відображаються безпосередньо під відповідними пунктами Кодексу.</p>' +
       '</header>' +
@@ -1004,8 +1007,10 @@
 
     renderRightToc(tocItems, [
       { label: 'Чинний Статут (жовтень 2026)', href: '#/acts/statut' },
-      { label: 'Єдиний Кодекс (рекодифікація)', href: 'recodified/' }
+      { label: 'Звід ФРІ (рекодифікація)', href: 'recodified/' }
     ]);
+    rewriteHashLinks(document);
+    document.title = 'Історія Статуту ФРІ (2006–2026) — Кодекс ФРІ';
   }
 
   function renderGlossary() {

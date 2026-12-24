@@ -2680,7 +2680,7 @@ a:hover {
 
 /* ---------- Print Styles ---------- */
 @media print {
-  .site-header, .header-navbar, .site-footer, .sidebar, .toc-panel, .article-toolbar, .clause-actions, .pager-nav, .modal-overlay, .toast {
+  .reading-progress, .site-header, .header-navbar, .site-footer, .sidebar, .toc-panel, .article-toolbar, .clause-actions, .pager-nav, .modal-overlay, .toast {
     display: none !important;
   }
   body {
@@ -2698,7 +2698,12 @@ a:hover {
     padding: 0;
   }
   .norm-block {
-    break-inside: avoid;
     border: 1px solid #cccccc;
+  }
+  .norm-block-header {
+    break-after: avoid;
+  }
+  .clause-row {
+    break-inside: avoid;
   }
 }

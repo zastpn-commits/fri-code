@@ -377,6 +377,7 @@
   function renderHome() {
     setActiveMode('books');
     renderSidebar(null, null);
+    document.title = 'Звід ФРІ — Проєкт повної рекодифікації';
 
     const books = getBooks();
 
@@ -442,6 +443,7 @@
       wireCopy(main);
       wireScrollTop(main);
       animateMain(main);
+      document.title = 'Стаття ' + art.num + '. ' + art.title + ' — Звід ФРІ';
 
       if (partNum) {
         const el = document.getElementById('art-' + art.num + '-p-' + partNum);
@@ -480,10 +482,61 @@
     wireCopy(main);
     wireScrollTop(main);
     animateMain(main);
+    document.title = 'Книга ' + book.roman + '. ' + book.title + ' — Звід ФРІ';
   }
 
-  // Inline Search (no modal, dropdown directly below input, single X to close)
+  // Пошук по Зводу ФРІ на базі спільного українського морфологічного ядра (FRI_UK_SEARCH)
+  let recodSearchIndex = null;
+  function getSearchIndex() {
+    if (recodSearchIndex) return recodSearchIndex;
+    const core = window.FRI_UK_SEARCH;
+    const dutiesMap = window.FRI_ORGAN_DUTIES || {};
+    recodSearchIndex = [];
+
+    getBooks().forEach(function (b) {
+      b.articles.forEach(function (a) {
+        a.parts.forEach(function (p) {
+          recodSearchIndex.push({
+            href: '#/' + b.id + '/' + a.id + '?part=' + encodeURIComponent(p.num),
+            locLabel: 'Книга ' + b.roman + ' · Ст. ' + a.num + ', ч. ' + p.num + ' — ' + a.title,
+            text: p.text,
+            priorityBoost: 5,
+            idx: core.buildDocIndexEntry({
+              num: String(a.num),
+              title: 'Стаття ' + a.num + ' ' + a.title + ' ' + (p.tag || ''),
+              body: p.text,
+              meta: 'Книга ' + b.roman + ' ' + b.title
+            })
+          });
+        });
+
+        const d = dutiesMap[a.id];
+        if (d && d.groups) {
+          d.groups.forEach(function (g) {
+            g.items.forEach(function (it) {
+              recodSearchIndex.push({
+                href: '#/' + b.id + '/' + a.id,
+                locLabel: 'Пам’ятка · Ст. ' + a.num + ' — ' + d.roleTitle + ' (' + g.title + ')',
+                text: it.text,
+                priorityBoost: 2,
+                idx: core.buildDocIndexEntry({
+                  num: String(a.num),
+                  title: d.roleTitle + ' ' + g.title,
+                  body: it.text,
+                  meta: a.title
+                })
+              });
+            });
+          });
+        }
+      });
+    });
+    return recodSearchIndex;
+  }
+
   function initSearch() {
+    const core = window.FRI_UK_SEARCH;
+
     function wireBox(inputId, closeId, dropdownId) {
       const input = document.getElementById(inputId);
       const closeBtn = document.getElementById(closeId);
@@ -506,53 +559,35 @@
           return;
         }
         closeBtn.hidden = false;
-        const q = val.toLowerCase();
-        if (q.length < 2) {
+        const parsed = core.parseQuery(val);
+        if (!parsed) {
           dropdown.hidden = true;
           return;
         }
 
-        const hits = [];
-        const dutiesMap = window.FRI_ORGAN_DUTIES || {};
-        getBooks().forEach(function (b) {
-          b.articles.forEach(function (a) {
-            a.parts.forEach(function (p) {
-              const hay = ('ст. ' + a.num + ' ' + a.title + ' ' + p.text + ' ' + (p.tag || '')).toLowerCase();
-              if (hay.indexOf(q) !== -1) hits.push({ book: b, art: a, part: p });
-            });
-            const d = dutiesMap[a.id];
-            if (d && d.groups) {
-              d.groups.forEach(function (g) {
-                g.items.forEach(function (it) {
-                  const hay = (d.roleTitle + ' ' + g.title + ' ' + it.text).toLowerCase();
-                  if (hay.indexOf(q) !== -1) {
-                    hits.push({ book: b, art: a, part: { num: g.title, text: it.text }, isDuty: true });
-                  }
-                });
-              });
-            }
-          });
-        });
+        const idxList = getSearchIndex();
+        const scored = [];
+        for (let i = 0; i < idxList.length; i++) {
+          const entry = idxList[i];
+          const sc = core.scoreEntry(entry.idx, parsed, entry.priorityBoost);
+          if (sc > 0) scored.push({ entry: entry, score: sc });
+        }
+        scored.sort(function (a, b) { return b.score - a.score; });
 
         dropdown.hidden = false;
-        if (!hits.length) {
+        if (!scored.length) {
           dropdown.innerHTML = '<div class="inline-search-status">Нічого не знайдено</div>';
           return;
         }
 
         dropdown.innerHTML = (
-          '<div class="inline-search-status">Знайдено: ' + hits.length + '</div>' +
-          hits.slice(0, 25).map(function (h) {
-            const href = h.isDuty
-              ? '#/' + h.book.id + '/' + h.art.id
-              : '#/' + h.book.id + '/' + h.art.id + '?part=' + h.part.num;
-            const loc = h.isDuty
-              ? 'Пам’ятка · Ст. ' + h.art.num + ' — ' + h.art.title + ' (' + h.part.num + ')'
-              : 'Книга ' + h.book.roman + ' · Ст. ' + h.art.num + ', ч. ' + h.part.num + ' — ' + h.art.title;
+          '<div class="inline-search-status">Знайдено: ' + scored.length + '</div>' +
+          scored.slice(0, 25).map(function (s) {
+            const h = s.entry;
             return (
-              '<a class="inline-search-item" href="' + href + '">' +
-                '<span class="inline-search-loc">' + esc(loc) + '</span>' +
-                '<span class="inline-search-snip">' + esc(h.part.text.slice(0, 180)) + (h.part.text.length > 180 ? '…' : '') + '</span>' +
+              '<a class="inline-search-item" href="' + esc(toCleanUrl(h.href)) + '">' +
+                '<span class="inline-search-loc">' + esc(h.locLabel) + '</span>' +
+                '<span class="inline-search-snip">' + core.buildSnippet(h.text, val, 200) + '</span>' +
               '</a>'
             );
           }).join('')
