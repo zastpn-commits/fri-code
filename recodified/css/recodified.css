@@ -364,6 +364,19 @@
   flex-direction: column;
   gap: 8px;
 }
+.cal-subgroup-heading {
+  margin: 12px 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fri-purple);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.cal-subgroup-heading:first-child {
+  margin-top: 2px;
+}
 .cal-item {
   display: grid;
   grid-template-columns: 185px minmax(0, 1fr);

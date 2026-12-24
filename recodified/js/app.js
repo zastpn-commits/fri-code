@@ -612,13 +612,20 @@
     const totalItems = cal.groups.reduce(function (sum, g) { return sum + g.items.length; }, 0);
 
     const groupsHtml = cal.groups.map(function (g) {
+      let lastSub = null;
       const itemsHtml = g.items.map(function (it) {
+        let subHtml = '';
+        if (it.subgroup && it.subgroup !== lastSub) {
+          lastSub = it.subgroup;
+          subHtml = '<h3 class="cal-subgroup-heading">' + esc(it.subgroup) + '</h3>';
+        }
         const refsHtml = (it.refs && it.refs.length)
           ? '<span class="organ-duties-refs">' + it.refs.map(function (r) {
               return '<a class="organ-duties-ref" href="' + esc(r.href) + '">' + esc(r.label) + ' ↗</a>';
             }).join('') + '</span>'
           : '';
         return (
+          subHtml +
           '<div class="cal-item">' +
             '<div class="cal-when">' + esc(it.when) + '</div>' +
             '<div class="cal-body">' +
