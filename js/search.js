@@ -206,7 +206,7 @@ window.FRI_SEARCH = (function () {
 
       function closeDropdown() {
         input.value = '';
-        dropdown.innerHTML = '';
+        dropdown.replaceChildren();
         dropdown.hidden = true;
         closeBtn.hidden = true;
       }
@@ -214,7 +214,7 @@ window.FRI_SEARCH = (function () {
       function runSearch() {
         const val = input.value.trim();
         if (!val) {
-          dropdown.innerHTML = '';
+          dropdown.replaceChildren();
           dropdown.hidden = true;
           closeBtn.hidden = true;
           return;

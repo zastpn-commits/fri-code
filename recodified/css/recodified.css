@@ -372,7 +372,7 @@
   letter-spacing: 0.05em;
   color: var(--fri-purple);
   padding-bottom: 4px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-light);
 }
 .cal-subgroup-heading:first-child {
   margin-top: 2px;

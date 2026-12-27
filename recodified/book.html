@@ -36,6 +36,26 @@
       --text-muted: #5a5068;
       --border: #dfd6e9;
       --font-sans: 'Road UI', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      accent-color: var(--fri-purple);
+      scrollbar-color: var(--fri-lilac) #f1edf6;
+    }
+
+    ::selection {
+      background: rgba(82, 37, 131, 0.18);
+      color: var(--fri-blackberry);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }
+
+    h1, h2, h3, h4, .b-book-title, .b-art-title {
+      text-wrap: balance;
+    }
+    .b-para, .b-book-intro, .b-guide-list li {
+      text-wrap: pretty;
     }
 
     *, *::before, *::after { box-sizing: border-box; border-radius: 0 !important; }
@@ -545,7 +565,7 @@
         return out.join('');
       }
 
-      const books = (window.FRI_RECODIFIED_BOOKS || []).slice().sort(function (a, b) { return a.num - b.num; });
+      const books = (window.FRI_RECODIFIED_BOOKS || []).toSorted(function (a, b) { return a.num - b.num; });
 
       const titlePageHtml = (
         '<section class="title-page">' +

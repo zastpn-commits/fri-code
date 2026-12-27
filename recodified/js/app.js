@@ -41,7 +41,7 @@
     const url = toCleanUrl(hashOrPath);
     if (replace) window.history.replaceState(null, '', url);
     else window.history.pushState(null, '', url);
-    route();
+    routeWithTransition();
   }
 
   function rewriteHashLinks(root) {
@@ -171,7 +171,7 @@
   }
 
   function getBooks() {
-    return (window.FRI_RECODIFIED_BOOKS || []).slice().sort(function (a, b) { return a.num - b.num; });
+    return (window.FRI_RECODIFIED_BOOKS || []).toSorted(function (a, b) { return a.num - b.num; });
   }
 
   function getAllCollisions() {
@@ -187,11 +187,51 @@
   }
 
   const expandedBooks = {};
+  const SUPPORTS_UNTIL_FOUND = 'onbeforematch' in HTMLElement.prototype;
+  const HIDDEN_COLLAPSED_ATTR = SUPPORTS_UNTIL_FOUND ? ' hidden="until-found"' : ' hidden';
 
-  function closeMobileDrawer() {
-    document.getElementById('sidebar').classList.remove('is-open');
+  let activeScrollspyCleanup = null;
+  function clearScrollspy() {
+    if (typeof activeScrollspyCleanup === 'function') {
+      activeScrollspyCleanup();
+      activeScrollspyCleanup = null;
+    }
+  }
+
+  function setPageInert(isInert) {
+    ['.site-header', '.mobile-only-bar', '#main-content', '.site-footer'].forEach(function (sel) {
+      const el = document.querySelector(sel);
+      if (el) el.inert = isInert;
+    });
+  }
+
+  function openMobileDrawer() {
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const closeBtn = document.getElementById('mobile-close-btn');
+    sidebar.classList.add('is-open');
+    sidebar.setAttribute('role', 'dialog');
+    sidebar.setAttribute('aria-modal', 'true');
+    backdrop.hidden = false;
+    document.body.classList.add('drawer-open');
+    setPageInert(true);
+    menuBtn.setAttribute('aria-expanded', 'true');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeMobileDrawer(restoreFocus) {
+    const sidebar = document.getElementById('sidebar');
+    const wasOpen = sidebar.classList.contains('is-open');
+    sidebar.classList.remove('is-open');
+    sidebar.removeAttribute('role');
+    sidebar.removeAttribute('aria-modal');
     document.getElementById('sidebar-backdrop').hidden = true;
-    document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+    setPageInert(false);
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    if (wasOpen && restoreFocus === true) menuBtn.focus();
   }
 
   function setActiveMode(mode) {
@@ -210,20 +250,22 @@
       const isActive = b.id === activeBookId && !activeArtId;
       html += (
         '<div class="nav-title-group">' +
-          '<button type="button" class="nav-title-btn' + (isActive ? ' active' : '') + '" data-book-toggle="' + b.id + '">' +
+          '<button type="button" class="nav-title-btn' + (isActive ? ' active' : '') + '" data-book-toggle="' + b.id + '" aria-expanded="' + String(!!isExp) + '">' +
             '<span class="nav-title-num">' + esc(b.roman) + '</span>' +
             '<span>' + esc(b.title) + '</span>' +
           '</button>' +
-          '<ul class="nav-articles"' + (isExp ? '' : ' hidden') + '>' +
-            b.articles.map(function (a) {
-              return (
-                '<li><a class="nav-article-link' + (a.id === activeArtId ? ' active' : '') + '" href="#/' + b.id + '/' + a.id + '">' +
-                  '<span class="nav-article-num">Ст. ' + a.num + '</span>' +
-                  '<span>' + esc(a.title) + '</span>' +
-                '</a></li>'
-              );
-            }).join('') +
-          '</ul>' +
+          '<div class="nav-articles-wrap" data-book-wrap="' + b.id + '"' + (isExp ? '' : HIDDEN_COLLAPSED_ATTR) + '>' +
+            '<ul class="nav-articles">' +
+              b.articles.map(function (a) {
+                return (
+                  '<li><a class="nav-article-link' + (a.id === activeArtId ? ' active' : '') + '" data-spy-art="' + esc(a.id) + '" href="#/' + b.id + '/' + a.id + '">' +
+                    '<span class="nav-article-num">Ст. ' + a.num + '</span>' +
+                    '<span>' + esc(a.title) + '</span>' +
+                  '</a></li>'
+                );
+              }).join('') +
+            '</ul>' +
+          '</div>' +
         '</div>'
       );
     });
@@ -237,7 +279,7 @@
       });
     });
     container.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', closeMobileDrawer);
+      a.addEventListener('click', function () { closeMobileDrawer(false); });
     });
   }
 
@@ -382,7 +424,11 @@
     });
   }
 
+  let isUsingViewTransition = false;
+  let hasRenderedOnce = false;
+
   function animateMain(main) {
+    if (isUsingViewTransition) return;
     main.classList.remove('is-animating');
     void main.offsetWidth;
     main.classList.add('is-animating');
@@ -482,7 +528,7 @@
 
     container.innerHTML = html;
     container.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', closeMobileDrawer);
+      a.addEventListener('click', function () { closeMobileDrawer(false); });
     });
   }
 
@@ -582,24 +628,93 @@
     const cal = window.FRI_CALENDAR;
     const container = document.getElementById('sidebar-content');
     if (!cal || !cal.groups) return;
-    let html = '<div class="sidebar-section-label">Розділи календаря</div>';
+    let html = '<div class="sidebar-section-label">Розділи календаря</div><nav class="scrollspy-nav" aria-label="Розділи календаря">';
     html += cal.groups.map(function (g) {
+      const href = USE_CLEAN_URL ? ('calendar#cal-' + esc(g.id)) : ('#cal-' + esc(g.id));
       return (
-        '<a class="nav-act-link" href="#/calendar" data-cal-jump="' + esc(g.id) + '">' +
+        '<a class="nav-act-link" href="' + href + '" data-cal-jump="' + esc(g.id) + '">' +
           '<span>' + esc(g.title) + '</span>' +
           '<span class="nav-act-meta">' + g.items.length + ' строків</span>' +
         '</a>'
       );
     }).join('');
+    html += '</nav>';
     container.innerHTML = html;
     container.querySelectorAll('[data-cal-jump]').forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        closeMobileDrawer();
+        closeMobileDrawer(false);
         const target = document.getElementById('cal-' + a.getAttribute('data-cal-jump'));
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          target.focus({ preventScroll: true });
+        }
       });
     });
+  }
+
+  function wireCalendarScrollspy() {
+    const nav = document.querySelector('#sidebar-content .scrollspy-nav');
+    const sections = Array.from(document.querySelectorAll('#main-content .cal-group[id]'));
+    if (!nav || !sections.length) return;
+    const links = Array.from(nav.querySelectorAll('a[data-cal-jump]'));
+    const supportsNative = window.CSS && CSS.supports('scroll-target-group: auto');
+
+    if (supportsNative) {
+      const syncAria = function () {
+        const current = nav.querySelector('a:target-current');
+        links.forEach(function (link) {
+          link.setAttribute('aria-current', link === current ? 'true' : 'false');
+        });
+      };
+      syncAria();
+      document.addEventListener('scrollend', syncAria);
+      activeScrollspyCleanup = function () {
+        document.removeEventListener('scrollend', syncAria);
+      };
+      return;
+    }
+
+    const setActive = function (id) {
+      links.forEach(function (link) {
+        const isCurrent = ('cal-' + link.getAttribute('data-cal-jump')) === id;
+        link.classList.toggle('target-current', isCurrent);
+        link.setAttribute('aria-current', isCurrent ? 'true' : 'false');
+      });
+    };
+    setActive(sections[0].id);
+
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+    sections.forEach(function (sec) { observer.observe(sec); });
+    activeScrollspyCleanup = function () { observer.disconnect(); };
+  }
+
+  function wireBookScrollspy() {
+    const cards = Array.from(document.querySelectorAll('#main-content .recod-article-card[id]'));
+    const links = Array.from(document.querySelectorAll('#sidebar-content .nav-article-link[data-spy-art]'));
+    if (!cards.length || !links.length) return;
+
+    const setCurrent = function (artId) {
+      links.forEach(function (link) {
+        const isCurrent = link.getAttribute('data-spy-art') === artId;
+        link.classList.toggle('is-scrollspy-current', isCurrent);
+        if (isCurrent) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    setCurrent(cards[0].id);
+
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setCurrent(entry.target.id);
+      });
+    }, { rootMargin: '-18% 0px -70% 0px', threshold: 0 });
+    cards.forEach(function (c) { observer.observe(c); });
+    activeScrollspyCleanup = function () { observer.disconnect(); };
   }
 
   function renderCalendarPage() {
@@ -638,7 +753,7 @@
       }).join('');
 
       return (
-        '<section class="cal-group" id="cal-' + esc(g.id) + '">' +
+        '<section class="cal-group" id="cal-' + esc(g.id) + '" tabindex="-1">' +
           '<h2 class="section-heading">' + esc(g.title) + ' (' + g.items.length + ')</h2>' +
           '<p class="cal-group-desc">' + esc(g.desc) + '</p>' +
           '<div class="cal-list">' + itemsHtml + '</div>' +
@@ -661,6 +776,7 @@
     );
     wireScrollTop(main);
     animateMain(main);
+    wireCalendarScrollspy();
   }
 
   function renderBook(bookId, artId, partNum) {
@@ -737,6 +853,7 @@
     wireCopy(main);
     wireScrollTop(main);
     animateMain(main);
+    wireBookScrollspy();
     document.title = 'Книга ' + book.roman + '. ' + book.title + ' — Звід ФРІ';
   }
 
@@ -821,7 +938,7 @@
 
       function closeDropdown() {
         input.value = '';
-        dropdown.innerHTML = '';
+        dropdown.replaceChildren();
         dropdown.hidden = true;
         closeBtn.hidden = true;
       }
@@ -829,7 +946,7 @@
       function run() {
         const val = input.value.trim();
         if (!val) {
-          dropdown.innerHTML = '';
+          dropdown.replaceChildren();
           dropdown.hidden = true;
           closeBtn.hidden = true;
           return;
@@ -894,6 +1011,7 @@
   }
 
   function route() {
+    clearScrollspy();
     let segs = [];
     let partNum = null;
 
@@ -906,20 +1024,14 @@
       rel = rel.replace(/\/?index\.html$/i, '').replace(/^\/+|\/+$/g, '');
       segs = rel ? rel.split('/').filter(Boolean) : [];
       if (window.location.search && window.location.search.length > 1) {
-        window.location.search.slice(1).split('&').forEach(function (kv) {
-          const p = kv.split('=');
-          if (p[0] === 'part') partNum = decodeURIComponent(p[1] || '');
-        });
+        partNum = new URLSearchParams(window.location.search).get('part');
       }
     } else {
       const raw = (window.location.hash || '#/').slice(1);
       const sp = raw.split('?');
       segs = sp[0].replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
       if (sp[1]) {
-        sp[1].split('&').forEach(function (kv) {
-          const p = kv.split('=');
-          if (p[0] === 'part') partNum = decodeURIComponent(p[1] || '');
-        });
+        partNum = new URLSearchParams(sp[1]).get('part');
       }
     }
 
@@ -931,6 +1043,26 @@
       else renderHandbooksList();
     } else renderBook(segs[0], segs[1] || null, partNum);
     rewriteHashLinks(document);
+    hasRenderedOnce = true;
+  }
+
+  function routeWithTransition() {
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const main = document.getElementById('main-content');
+    if (!hasRenderedOnce || prefersReduced || !document.startViewTransition) {
+      isUsingViewTransition = false;
+      route();
+      if (hasRenderedOnce && main) main.focus({ preventScroll: true });
+      return;
+    }
+    isUsingViewTransition = true;
+    const transition = document.startViewTransition(function () {
+      route();
+    });
+    transition.finished.finally(function () {
+      isUsingViewTransition = false;
+      if (main) main.focus({ preventScroll: true });
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -940,11 +1072,33 @@
     const backdrop = document.getElementById('sidebar-backdrop');
     const sidebar = document.getElementById('sidebar');
     menuBtn.addEventListener('click', function () {
-      const open = sidebar.classList.toggle('is-open');
-      backdrop.hidden = !open;
+      if (sidebar.classList.contains('is-open')) closeMobileDrawer(true);
+      else openMobileDrawer();
     });
-    closeBtn.addEventListener('click', closeMobileDrawer);
-    backdrop.addEventListener('click', closeMobileDrawer);
+    closeBtn.addEventListener('click', function () { closeMobileDrawer(true); });
+    backdrop.addEventListener('click', function () { closeMobileDrawer(true); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+        closeMobileDrawer(true);
+      }
+    });
+    if (window.matchMedia) {
+      const desktopMq = window.matchMedia('(min-width: 961px)');
+      const onDesktop = function (ev) { if (ev.matches) closeMobileDrawer(false); };
+      if (desktopMq.addEventListener) desktopMq.addEventListener('change', onDesktop);
+    }
+
+    // Sync state & ARIA when browser Ctrl+F auto-expands a hidden="until-found" sidebar group
+    sidebar.addEventListener('beforematch', function (e) {
+      const wrap = e.target && e.target.closest ? e.target.closest('[data-book-wrap]') : null;
+      if (!wrap) return;
+      const bid = wrap.getAttribute('data-book-wrap');
+      if (bid) {
+        expandedBooks[bid] = true;
+        const btn = sidebar.querySelector('[data-book-toggle="' + CSS.escape(bid) + '"]');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      }
+    });
 
     if (USE_CLEAN_URL) {
       document.addEventListener('click', function (e) {
@@ -971,18 +1125,21 @@
         if (/^book\.html$/i.test(rel) || /\.pdf$/i.test(rel)) return;
         e.preventDefault();
         window.history.pushState(null, '', u.pathname + u.search);
-        route();
+        routeWithTransition();
       });
-      window.addEventListener('popstate', route);
+      window.addEventListener('popstate', routeWithTransition);
     }
 
-    window.addEventListener('hashchange', route);
-    window.addEventListener('scroll', function () {
-      const bar = document.getElementById('reading-progress');
-      if (!bar) return;
-      const docH = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.width = (docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0) + '%';
-    }, { passive: true });
+    window.addEventListener('hashchange', routeWithTransition);
+    if (!window.CSS || !CSS.supports('animation-timeline', 'scroll()')) {
+      window.addEventListener('scroll', function () {
+        const bar = document.getElementById('reading-progress');
+        if (!bar) return;
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+        bar.style.transform = 'scaleX(' + ratio + ')';
+      }, { passive: true });
+    }
     route();
   });
 })();
