@@ -1,0 +1,10 @@
+Road UI Font (Regular, Medium, SemiBold, Bold — WOFF2, unmodified originals)
+Source: https://github.com/agentyzmin/Road-UI-Font
+License: Creative Commons Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)
+https://creativecommons.org/licenses/by-nd/4.0/deed.uk
+
+Authors:
+- Andriy Konstantynov (Minttype, https://minttype.com/) — author and type designer
+- Oleksandr Kolodko (https://alexkolodko.com/)
+- Oleksandr Vilinskyy (Super Clear, https://www.superclear.design/)
+- Stas Hovorukhin (https://govorukhin.com/)
