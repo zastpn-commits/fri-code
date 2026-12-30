@@ -17,7 +17,6 @@
     showDualPdf: false
   };
 
-  let searchUI = null;
   let toastTimer = null;
 
   // Індекс приміток Контрольно-ревізійної комісії за ключем "<actId>:<clauseId>"
@@ -182,6 +181,38 @@
     });
   }
 
+  function syncUrlParams(updates) {
+    if (USE_CLEAN_URL) {
+      const url = new URL(window.location.href);
+      Object.keys(updates).forEach(function (k) {
+        const v = updates[k];
+        if (v === null || v === undefined || v === '') url.searchParams.delete(k);
+        else url.searchParams.set(k, String(v));
+      });
+      const nextUrl = url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : '');
+      window.history.replaceState(null, '', nextUrl);
+      return;
+    }
+    const raw = (window.location.hash || '#/').slice(1);
+    const parts = raw.split('?');
+    const sp = new URLSearchParams(parts[1] || '');
+    Object.keys(updates).forEach(function (k) {
+      const v = updates[k];
+      if (v === null || v === undefined || v === '') sp.delete(k);
+      else sp.set(k, String(v));
+    });
+    const qs = sp.toString();
+    window.history.replaceState(null, '', '#' + parts[0] + (qs ? '?' + qs : ''));
+  }
+
+  function formatSourceBadge(act, sec) {
+    const label = String(act.typeLabel || '').trim();
+    const title = String(act.shortTitle || '').trim();
+    const startsWithType = label && title.toLowerCase().indexOf(label.toLowerCase()) === 0;
+    const base = startsWithType ? title : (label ? label + ' · ' + title : title);
+    return base + (sec && sec.num ? ' · розд. ' + sec.num : '');
+  }
+
   function parseHash() {
     if (USE_CLEAN_URL) {
       if (window.location.hash && window.location.hash.indexOf('#/') === 0) {
@@ -204,9 +235,8 @@
     const path = parts[0].replace(/^\/+|\/+$/g, '');
     const params = {};
     if (parts[1]) {
-      parts[1].split('&').forEach(function (kv) {
-        const pair = kv.split('=');
-        if (pair[0]) params[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
+      new URLSearchParams(parts[1]).forEach(function (val, key) {
+        params[key] = val;
       });
     }
     const segs = path ? path.split('/') : [];
@@ -495,11 +525,6 @@
       noteHtml +
       '<div class="titles-grid">' +
         title.articles.map(function (a) {
-          const uniqActs = [];
-          a.blocks.forEach(function (b) {
-            const act = window.FRI_ACTS[b.actId];
-            if (act && uniqActs.indexOf(act.shortTitle) === -1) uniqActs.push(act.shortTitle);
-          });
           return (
             '<a class="title-card" href="#/codex/' + title.id + '/' + a.id + '">' +
               '<div class="title-card-top">' +
@@ -532,11 +557,22 @@
     return list;
   }
 
-  function renderArticle(titleId, articleId, params) {
+  function renderArticle(titleId, articleId, params, fromUiControl) {
     const title = window.FRI_CODEX.titles.find(function (t) { return t.id === titleId; });
     if (!title) return renderHome();
     const article = title.articles.find(function (a) { return a.id === articleId; });
     if (!article) return renderTitleOverview(titleId);
+
+    const p = params || {};
+    if (!fromUiControl) {
+      if (p.src === 'statut' || p.src === 'subordinate' || p.src === 'all') {
+        state.sourceFilter = p.src;
+      } else {
+        state.sourceFilter = 'all';
+      }
+      if (p.krk === '0') state.showKrk = false;
+      else if (p.krk === '1') state.showKrk = true;
+    }
 
     state.expandedTitles[title.id] = true;
     setActiveModeTab('codex');
@@ -548,6 +584,7 @@
     // Перевіряємо, чи є в статті і Статут, і підзаконні акти
     const hasStatut = article.blocks.some(function (b) { return b.actId === 'statut'; });
     const hasSubordinate = article.blocks.some(function (b) { return b.actId !== 'statut'; });
+    if (!(hasStatut && hasSubordinate)) state.sourceFilter = 'all';
 
     const filteredBlocks = article.blocks.filter(function (b) {
       if (state.sourceFilter === 'statut') return b.actId === 'statut';
@@ -555,9 +592,10 @@
       return true;
     });
 
-    const tocItems = [];
-    const sourceLinks = [];
-    const seenSources = {};
+    const sourceCount = Object.keys(filteredBlocks.reduce(function (acc, b) {
+      if (window.FRI_ACTS[b.actId]) acc[b.actId] = true;
+      return acc;
+    }, {})).length;
 
     const blocksHtml = filteredBlocks.map(function (block, idx) {
       const act = window.FRI_ACTS[block.actId];
@@ -565,15 +603,9 @@
       const sec = act.sections.find(function (s) { return s.id === block.sectionId; });
       if (!sec) return '';
 
-      if (!seenSources[act.id]) {
-        seenSources[act.id] = true;
-        sourceLinks.push({ label: act.shortTitle, href: '#/acts/' + act.id, pdf: act.pdfFile, isStatut: act.id === 'statut' });
-      }
-
       const blockDomId = 'block-' + idx;
       const isStatut = act.id === 'statut';
       const headingText = block.heading || ((sec.num ? sec.num + '. ' : '') + sec.title);
-      tocItems.push({ id: blockDomId, label: (isStatut ? 'Статут: ' : '') + headingText });
 
       const clauses = sliceBlockClauses(sec, block);
       const badgeCls = isStatut ? 'source-badge--statut' : 'source-badge--subordinate';
@@ -585,7 +617,7 @@
           '<div class="norm-block-header">' +
             '<div class="norm-block-header-left">' +
               '<a class="source-badge ' + badgeCls + '" href="' + actSecHref + '" title="Відкрити повний текст акта">' +
-                esc(act.typeLabel) + ' · ' + esc(act.shortTitle) + (sec.num ? ' · розд. ' + esc(sec.num) : '') +
+                esc(formatSourceBadge(act, sec)) +
               '</a>' +
               (block.excerpt ? '<span class="excerpt-tag">Пов’язаний витяг</span>' : '') +
               '<h2 class="norm-block-heading">' + esc(headingText) + '</h2>' +
@@ -609,10 +641,6 @@
     const prev = curIdx > 0 ? flat[curIdx - 1] : null;
     const next = curIdx >= 0 && curIdx < flat.length - 1 ? flat[curIdx + 1] : null;
 
-    const noteHtml = title.showTerminologyNote
-      ? '<div class="editorial-note"><div class="editorial-note-title">ℹ ' + esc(window.FRI_CODEX.meta.terminologyNote.title) + '</div><div>' + esc(window.FRI_CODEX.meta.terminologyNote.text) + '</div></div>'
-      : '';
-
     const toolbarHtml = (
       '<div class="article-toolbar">' +
         '<div class="filter-pills">' +
@@ -620,7 +648,7 @@
             ? '<button type="button" class="filter-pill' + (state.sourceFilter === 'all' ? ' active' : '') + '" data-src-filter="all">Усі норми (' + article.blocks.length + ')</button>' +
               '<button type="button" class="filter-pill' + (state.sourceFilter === 'statut' ? ' active' : '') + '" data-src-filter="statut">Лише Статут</button>' +
               '<button type="button" class="filter-pill' + (state.sourceFilter === 'subordinate' ? ' active' : '') + '" data-src-filter="subordinate">Лише підзаконні</button>'
-            : '<span style="font-size:12.5px;color:var(--text-muted)">Джерел у статті: ' + sourceLinks.length + '</span>') +
+            : '<span style="font-size:12.5px;color:var(--text-muted)">Джерел у статті: ' + sourceCount + '</span>') +
         '</div>' +
         '<label class="krk-toggle-label">' +
           '<input type="checkbox" id="krk-toggle"' + (state.showKrk ? ' checked' : '') + '>' +
@@ -656,14 +684,15 @@
 
     wireClauseButtons(main);
     wireScrollTop(main);
-    animateMain(main);
+    if (!fromUiControl) animateMain(main);
     rewriteHashLinks(document);
     document.title = article.num + ' ' + article.title + ' — Кодекс ФРІ';
 
     main.querySelectorAll('[data-src-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.sourceFilter = btn.getAttribute('data-src-filter');
-        renderArticle(titleId, articleId, {});
+        syncUrlParams({ src: state.sourceFilter === 'all' ? null : state.sourceFilter });
+        renderArticle(titleId, articleId, {}, true);
       });
     });
 
@@ -671,12 +700,12 @@
     if (krkToggle) {
       krkToggle.addEventListener('change', function () {
         state.showKrk = krkToggle.checked;
-        renderArticle(titleId, articleId, {});
+        syncUrlParams({ krk: state.showKrk ? null : '0' });
+        renderArticle(titleId, articleId, {}, true);
       });
     }
 
-    renderRightToc(tocItems, sourceLinks);
-    scrollToTargetClause(params);
+    scrollToTargetClause(p);
   }
 
   function renderActsList() {
@@ -701,21 +730,20 @@
         acts.map(function (act) {
           const badgeCls = act.id === 'statut' ? 'source-badge--statut' : 'source-badge--subordinate';
           return (
-            '<div class="act-card">' +
+            '<article class="act-card">' +
               '<div><span class="source-badge ' + badgeCls + '">' + esc(act.typeLabel) + (act.date ? ' · ' + esc(act.date) : '') + '</span></div>' +
-              '<h2 class="act-card-title"><a href="#/acts/' + act.id + '">' + esc(act.title) + '</a></h2>' +
+              '<h2 class="act-card-title"><a class="card-link" href="#/acts/' + act.id + '">' + esc(act.title) + '</a></h2>' +
               '<p class="act-card-summary">' + esc(act.summary) + '</p>' +
               '<div class="act-card-footer">' +
-                '<a href="#/acts/' + act.id + '" style="font-weight:600">Читати текст →</a>' +
+                '<span class="act-card-cta" aria-hidden="true">Читати текст →</span>' +
                 '<a href="' + esc(act.pdfFile) + '" target="_blank" rel="noopener">Оригінал PDF ↗</a>' +
               '</div>' +
-            '</div>'
+            '</article>'
           );
         }).join('') +
       '</div>'
     );
-
-    renderRightToc([], []);
+    animateMain(main);
   }
 
   function renderActDetail(actId, params) {
@@ -730,12 +758,10 @@
     const baseHash = '#/acts/' + act.id;
     const badgeCls = isStatut ? 'source-badge--statut' : 'source-badge--subordinate';
     const blockCls = isStatut ? 'norm-block--statut' : 'norm-block--subordinate';
-    const tocItems = [];
 
     const sectionsHtml = act.sections.map(function (sec) {
       const secDomId = 'act-sec-' + sec.id;
       const heading = (sec.num ? sec.num + '. ' : '') + sec.title;
-      tocItems.push({ id: secDomId, label: heading });
 
       return (
         '<section class="norm-block ' + blockCls + '" id="' + secDomId + '">' +
@@ -778,7 +804,7 @@
     );
 
     wireClauseButtons(main);
-    renderRightToc(tocItems, [{ label: 'Оригінал PDF', href: act.pdfFile, external: true }]);
+    animateMain(main);
 
     if (params.section) {
       const el = document.getElementById('act-sec-' + params.section);
@@ -825,18 +851,46 @@
       '<h2 class="section-heading" style="margin-top:28px">Норми, закріплені у Статуті / рішеннях Сенату (' + codifiedNotes.length + ')</h2>' +
       renderList(codifiedNotes)
     );
-
-    renderRightToc([], [
-      { label: 'Реєстр приписів Контрольно-ревізійної комісії (Google Sheets)', href: 'https://docs.google.com/spreadsheets/d/1L1DXQMlmBlmPcGtzrluhHmrKllIBP7mfbJRI9G0WIzc/edit?usp=sharing', external: true }
-    ]);
+    animateMain(main);
   }
 
-  function renderHistoryPage() {
+  function syncHistoryUrl() {
+    if (state.historyTab === 'compare') {
+      syncUrlParams({
+        tab: 'compare',
+        left: state.compareLeft,
+        right: state.compareRight,
+        diff: state.showTextDiff ? '1' : null,
+        pdf: state.showDualPdf ? '1' : null
+      });
+    } else if (state.historyTab === 'matrix') {
+      syncUrlParams({ tab: 'matrix', left: null, right: null, diff: null, pdf: null });
+    } else {
+      syncUrlParams({ tab: null, left: null, right: null, diff: null, pdf: null });
+    }
+  }
+
+  function renderHistoryPage(params, fromUiControl) {
     setActiveModeTab('history');
     renderCodexSidebar(null, null);
 
     const H = window.FRI_STATUT_HISTORY;
     if (!H) return renderHome();
+
+    if (!fromUiControl) {
+      const p = params || {};
+      const validIds = {};
+      H.editions.forEach(function (e) { validIds[e.id] = true; });
+      if (p.tab === 'compare' || p.tab === 'matrix' || p.tab === 'timeline') {
+        state.historyTab = p.tab;
+      } else {
+        state.historyTab = 'timeline';
+      }
+      if (p.left && validIds[p.left]) state.compareLeft = p.left;
+      if (p.right && validIds[p.right]) state.compareRight = p.right;
+      state.showTextDiff = p.diff === '1';
+      state.showDualPdf = p.pdf === '1';
+    }
 
     const main = document.getElementById('main-content');
     const tabsHtml = (
@@ -848,12 +902,10 @@
     );
 
     let bodyHtml = '';
-    const tocItems = [];
 
     if (state.historyTab === 'timeline') {
       bodyHtml = H.eras.map(function (era) {
         const eds = H.editions.filter(function (e) { return e.era === era.id; });
-        tocItems.push({ id: era.id, label: era.title });
         return (
           '<section class="era-section" id="' + era.id + '">' +
             '<div class="era-header">' +
@@ -1001,7 +1053,8 @@
     main.querySelectorAll('[data-htab]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.historyTab = btn.getAttribute('data-htab');
-        renderHistoryPage();
+        syncHistoryUrl();
+        renderHistoryPage({}, true);
       });
     });
 
@@ -1010,7 +1063,8 @@
         state.compareLeft = btn.getAttribute('data-compare-with');
         state.compareRight = 'ed-2026-10';
         state.historyTab = 'compare';
-        renderHistoryPage();
+        syncHistoryUrl();
+        renderHistoryPage({}, true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
@@ -1019,20 +1073,21 @@
       btn.addEventListener('click', function () {
         state.compareLeft = btn.getAttribute('data-preset-l');
         state.compareRight = btn.getAttribute('data-preset-r');
-        renderHistoryPage();
+        syncHistoryUrl();
+        renderHistoryPage({}, true);
       });
     });
 
     const selL = document.getElementById('cmp-left');
     const selR = document.getElementById('cmp-right');
-    if (selL) selL.addEventListener('change', function () { state.compareLeft = selL.value; renderHistoryPage(); });
-    if (selR) selR.addEventListener('change', function () { state.compareRight = selR.value; renderHistoryPage(); });
+    if (selL) selL.addEventListener('change', function () { state.compareLeft = selL.value; syncHistoryUrl(); renderHistoryPage({}, true); });
+    if (selR) selR.addEventListener('change', function () { state.compareRight = selR.value; syncHistoryUrl(); renderHistoryPage({}, true); });
 
     const diffBtn = document.getElementById('toggle-text-diff');
-    if (diffBtn) diffBtn.addEventListener('click', function () { state.showTextDiff = !state.showTextDiff; renderHistoryPage(); });
+    if (diffBtn) diffBtn.addEventListener('click', function () { state.showTextDiff = !state.showTextDiff; syncHistoryUrl(); renderHistoryPage({}, true); });
 
     const dualBtn = document.getElementById('toggle-dual-pdf');
-    if (dualBtn) dualBtn.addEventListener('click', function () { state.showDualPdf = !state.showDualPdf; renderHistoryPage(); });
+    if (dualBtn) dualBtn.addEventListener('click', function () { state.showDualPdf = !state.showDualPdf; syncHistoryUrl(); renderHistoryPage({}, true); });
 
     if (state.historyTab === 'compare' && state.showTextDiff && window.FRI_STATUT_DIFF) {
       const diffRoot = document.getElementById('text-diff-root');
@@ -1043,99 +1098,9 @@
       }
     }
 
-    renderRightToc(tocItems, [
-      { label: 'Чинний Статут (жовтень 2026)', href: '#/acts/statut' },
-      { label: 'Звід ФРІ (рекодифікація)', href: 'recodified/' }
-    ]);
+    if (!fromUiControl) animateMain(main);
     rewriteHashLinks(document);
     document.title = 'Історія Статуту ФРІ (2006–2026) — Кодекс ФРІ';
-  }
-
-  function renderGlossary() {
-    setActiveModeTab('glossary');
-    renderCodexSidebar(null, null);
-
-    const statutTerms = (window.FRI_ACTS.statut && window.FRI_ACTS.statut.glossary) || [];
-    const extraTerms = window.FRI_CODEX.glossaryExtra || [];
-    const note = window.FRI_CODEX.meta.terminologyNote;
-
-    const main = document.getElementById('main-content');
-    main.innerHTML = (
-      '<nav class="breadcrumbs"><a href="#/">Кодекс ФРІ</a><span class="breadcrumb-sep">/</span><span>Глосарій</span></nav>' +
-      '<header class="article-header">' +
-        '<div class="article-eyebrow">Термінологія організації</div>' +
-        '<h1 class="article-title">Глосарій Кодексу ФРІ</h1>' +
-        '<p class="article-summary">Офіційні поняття зі Статуту ФРІ (жовтень 2026) та ключові терміни внутрішніх положень.</p>' +
-      '</header>' +
-      '<div class="editorial-note">' +
-        '<div class="editorial-note-title">ℹ ' + esc(note.title) + '</div>' +
-        '<div>' + esc(note.text) + '</div>' +
-      '</div>' +
-      '<h2 class="section-heading">Офіційні поняття Статуту ФРІ (' + statutTerms.length + ')</h2>' +
-      '<div class="glossary-list" style="margin-bottom:28px">' +
-        statutTerms.map(function (g) {
-          return (
-            '<div class="glossary-item">' +
-              '<h3 class="glossary-term">' + esc(g.term) + '</h3>' +
-              '<p class="glossary-def">' + esc(g.definition) + '</p>' +
-              '<div class="glossary-src">Джерело: <a href="#/acts/statut">Статут ФРІ (2026)</a></div>' +
-            '</div>'
-          );
-        }).join('') +
-      '</div>' +
-      '<h2 class="section-heading">Ключові терміни положень і Кодексу (' + extraTerms.length + ')</h2>' +
-      '<div class="glossary-list">' +
-        extraTerms.map(function (g) {
-          return (
-            '<div class="glossary-item">' +
-              '<h3 class="glossary-term">' + esc(g.term) + '</h3>' +
-              '<p class="glossary-def">' + esc(g.definition) + '</p>' +
-              (g.link ? '<div class="glossary-src"><a href="' + g.link + '">Перейти до розділу Кодексу →</a></div>' : '') +
-            '</div>'
-          );
-        }).join('') +
-      '</div>'
-    );
-
-    renderRightToc([], []);
-  }
-
-  // ---------- Right TOC (optional) ----------
-  function renderRightToc(tocItems, sourceLinks) {
-    const el = document.getElementById('toc-content');
-    if (!el) return;
-    let html = '';
-
-    if (tocItems && tocItems.length && tocItems[0].id) {
-      html += '<h3 class="toc-heading">На цій сторінці</h3><ul class="toc-list">' +
-        tocItems.map(function (item, idx) {
-          return '<li><a class="toc-link' + (idx === 0 ? ' active' : '') + '" href="javascript:void(0)" data-scroll-to="' + esc(item.id) + '">' + esc(item.label) + '</a></li>';
-        }).join('') +
-      '</ul>';
-    }
-
-    if (sourceLinks && sourceLinks.length) {
-      html += '<div class="toc-sources-box"><h3 class="toc-heading" style="margin-bottom:6px">Джерела та посилання</h3>' +
-        sourceLinks.map(function (s) {
-          const target = s.external ? ' target="_blank" rel="noopener"' : '';
-          return (
-            '<div class="toc-source-item">' +
-              '<a href="' + esc(s.href) + '"' + target + '>' + esc(s.label) + (s.external ? ' ↗' : '') + '</a>' +
-              (s.pdf ? '<a href="' + esc(s.pdf) + '" target="_blank" rel="noopener" style="font-size:11px;font-weight:700">PDF</a>' : '') +
-            '</div>'
-          );
-        }).join('') +
-      '</div>';
-    }
-
-    el.innerHTML = html;
-
-    el.querySelectorAll('[data-scroll-to]').forEach(function (a) {
-      a.addEventListener('click', function () {
-        const target = document.getElementById(a.getAttribute('data-scroll-to'));
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
   }
 
   function scrollToTargetClause(params) {
@@ -1174,7 +1139,7 @@
     } else if (segs[0] === 'krk') {
       renderKrkPage();
     } else if (segs[0] === 'history') {
-      renderHistoryPage();
+      renderHistoryPage(params);
     } else if (segs[0] === 'glossary') {
       renderActDetail('statut', { section: 's0' });
     } else {
@@ -1260,7 +1225,7 @@
 
   // ---------- Init ----------
   document.addEventListener('DOMContentLoaded', function () {
-    searchUI = window.FRI_SEARCH.initUI();
+    window.FRI_SEARCH.initUI();
 
     const menuBtn = document.getElementById('mobile-menu-btn');
     const closeBtn = document.getElementById('mobile-close-btn');

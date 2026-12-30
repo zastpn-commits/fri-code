@@ -1,5 +1,5 @@
 /**
- * Єдиний Кодекс ФРІ (Проєкт повної рекодифікації) — роутер, пошук, реєстр колізій.
+ * Звід ФРІ (Проєкт повної рекодифікації) — роутер, пошук, гайди для органів і ролей, календар.
  */
 (function () {
   const USE_CLEAN_URL = window.location.protocol === 'http:' || window.location.protocol === 'https:';
@@ -174,18 +174,6 @@
     return (window.FRI_RECODIFIED_BOOKS || []).toSorted(function (a, b) { return a.num - b.num; });
   }
 
-  function getAllCollisions() {
-    const out = [];
-    getBooks().forEach(function (b) {
-      b.articles.forEach(function (a) {
-        (a.collisions || []).forEach(function (c) {
-          out.push({ book: b, article: a, collision: c });
-        });
-      });
-    });
-    return out;
-  }
-
   const expandedBooks = {};
   const SUPPORTS_UNTIL_FOUND = 'onbeforematch' in HTMLElement.prototype;
   const HIDDEN_COLLAPSED_ATTR = SUPPORTS_UNTIL_FOUND ? ' hidden="until-found"' : ' hidden';
@@ -283,7 +271,7 @@
     });
   }
 
-  function renderOrganDuties(art, isSingle) {
+  function renderOrganDuties(art) {
     const duties = window.FRI_ORGAN_DUTIES && window.FRI_ORGAN_DUTIES[art.id];
     if (!duties || !duties.groups || !duties.groups.length) return '';
 
@@ -305,33 +293,16 @@
       );
     }).join('');
 
-    const inner = (
-      '<div class="organ-duties-body">' +
-        '<p class="organ-duties-sub">' + esc(duties.subtitle) + '</p>' +
-        '<div class="organ-duties-grid">' + groupsHtml + '</div>' +
-      '</div>'
-    );
-
-    if (isSingle) {
-      return (
-        '<section class="organ-duties-box" aria-label="Карта обов’язків за всіма документами ФРІ">' +
-          '<div class="organ-duties-head">' +
-            '<span class="organ-duties-badge">Гайд для ролі</span>' +
-            '<h3 class="organ-duties-title">' + esc(duties.roleTitle) + ': що робити за всіма документами ФРІ</h3>' +
-          '</div>' +
-          inner +
-        '</section>'
-      );
-    }
-
     return (
-      '<details class="organ-duties-details">' +
-        '<summary class="organ-duties-summary">' +
-          '<span class="organ-duties-badge">Гайд</span>' +
-          '<span>Повна карта обов’язків, погоджень і звітування за всіма документами ФРІ (' + duties.groups.length + ' блоків)</span>' +
-        '</summary>' +
-        inner +
-      '</details>'
+      '<section class="organ-duties-box" aria-label="Карта обов’язків за всіма документами ФРІ">' +
+        '<div class="organ-duties-head">' +
+          '<h3 class="organ-duties-title">' + esc(duties.roleTitle) + ': що робити за всіма документами ФРІ</h3>' +
+        '</div>' +
+        '<div class="organ-duties-body">' +
+          '<p class="organ-duties-sub">' + esc(duties.subtitle) + '</p>' +
+          '<div class="organ-duties-grid">' + groupsHtml + '</div>' +
+        '</div>' +
+      '</section>'
     );
   }
 
@@ -341,7 +312,6 @@
     return (
       '<div class="organ-duties-link-note">' +
         '<div class="organ-duties-link-text">' +
-          '<span class="organ-duties-badge">Гайд</span>' +
           '<span>Зведена карта обов’язків, погоджень і звітування: <strong>' + esc(duties.roleTitle) + '</strong></span>' +
         '</div>' +
         '<a class="organ-duties-link-btn" href="#/handbooks/' + art.id + '">Відкрити гайд →</a>' +
@@ -544,15 +514,15 @@
         '<div class="acts-grid">' +
           list.map(function (it) {
             return (
-              '<div class="act-card">' +
+              '<article class="act-card">' +
                 '<div><span class="source-badge source-badge--subordinate">Книга ' + esc(it.book.roman) + ' · Ст. ' + it.article.num + '</span></div>' +
-                '<h2 class="act-card-title"><a href="#/handbooks/' + it.article.id + '">' + esc(it.duties.roleTitle) + '</a></h2>' +
+                '<h2 class="act-card-title"><a class="card-link" href="#/handbooks/' + it.article.id + '">' + esc(it.duties.roleTitle) + '</a></h2>' +
                 '<p class="act-card-summary">' + esc(it.duties.subtitle) + '</p>' +
                 '<div class="act-card-footer">' +
-                  '<a href="#/handbooks/' + it.article.id + '" style="font-weight:600">Відкрити гайд →</a>' +
+                  '<span class="act-card-cta" aria-hidden="true">Відкрити гайд →</span>' +
                   '<a href="#/' + it.book.id + '/' + it.article.id + '">Стаття ' + it.article.num + ' Зводу ↗</a>' +
                 '</div>' +
-              '</div>'
+              '</article>'
             );
           }).join('') +
         '</div>'
@@ -611,7 +581,7 @@
         '</div>' +
       '</header>' +
       '<div class="recod-article-card" style="border-top:none">' +
-        renderOrganDuties(cur.article, true) +
+        renderOrganDuties(cur.article) +
       '</div>' +
       renderPagerHtml(
         prev ? { href: '#/handbooks/' + prev.article.id, name: prev.duties.roleTitle } : null,
